@@ -354,10 +354,6 @@ html:not([data-motion='off']) .motion-toggle .icon-play { display: none; }
   color: var(--fg-2); font-size: 14px; transition: color var(--dur-fast);
   padding: 12px 6px; margin: -12px -6px;
 }
-/* "Blog" while reading it (aria-current set in Nav.tsx). Weight as well as
-   ink, like the language switch: --fg-1 against --fg-2 alone is 2.4:1, too
-   faint a difference to be the only cue. */
-.nav-links a[aria-current] { color: var(--fg-1); font-weight: 600; }
 .nav-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; height: 100%; }
 /* Language switcher: three inline links (EN · FR · 中文) in the mono stack,
    the current page's one in the primary ink. Same 44px padded hit areas as
