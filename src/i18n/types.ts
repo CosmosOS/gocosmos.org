@@ -21,6 +21,11 @@ export interface Strings {
     getStarted: string;
     getStartedLabel: string;
     language: string;
+    /** The blog (English-only): from /fr/ and /zh/ too. */
+    blog: string;
+    /** Screen-reader suffix of the Blog links saying the blog is in English
+     *  (" (en anglais)"); empty on the English page. */
+    blogInEnglish: string;
   };
   hero: {
     /** "NativeAOT release" — the version tag follows it. */
@@ -79,6 +84,7 @@ export interface Strings {
     features: string;
     projects: string;
     history: string;
+    blog: string;
     github: string;
     issues: string;
     board: string;

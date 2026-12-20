@@ -354,6 +354,10 @@ html:not([data-motion='off']) .motion-toggle .icon-play { display: none; }
   color: var(--fg-2); font-size: 14px; transition: color var(--dur-fast);
   padding: 12px 6px; margin: -12px -6px;
 }
+/* "Blog" while reading it (aria-current set in Nav.tsx). Weight as well as
+   ink, like the language switch: --fg-1 against --fg-2 alone is 2.4:1, too
+   faint a difference to be the only cue. */
+.nav-links a[aria-current] { color: var(--fg-1); font-weight: 600; }
 .nav-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; height: 100%; }
 /* Language switcher: three inline links (EN · FR · 中文) in the mono stack,
    the current page's one in the primary ink. Same 44px padded hit areas as
@@ -373,7 +377,8 @@ html:not([data-motion='off']) .motion-toggle .icon-play { display: none; }
   content: '·'; position: absolute; left: -3px; top: 50%; transform: translateY(-50%);
   color: var(--fg-3); pointer-events: none;
 }
-.lang-switch a[aria-current='page'] { color: var(--fg-1); font-weight: 600; }
+/* [aria-current]: "page" on a landing page, "true" on the blog (Nav.tsx). */
+.lang-switch a[aria-current] { color: var(--fg-1); font-weight: 600; }
 @media (hover: hover) {
   .lang-switch a:hover { color: var(--fg-1); }
 }
@@ -913,6 +918,173 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 .proj-foot-topic { color: var(--fg-1); }
 
 /* ============================================================
+   Blog — /blog/ lists the posts as an `ls -t` readout (same
+   terminal chrome as the landing page sections), /blog/<slug>/
+   is one article and its comment thread. English only. Post
+   bodies are HTML rendered at build time by scripts/blog.mjs.
+   ============================================================ */
+/* Not a .section: no content-visibility here, the article is the page. */
+.blog-page { padding: 72px 0 96px; }
+@media (max-width: 768px) { .blog-page { padding: 40px 0 64px; } }
+.blog-head { margin-bottom: 48px; }
+.blog-head h1 { margin: 0 0 14px; }
+.blog-rss {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--fg-2);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-3);
+}
+@media (hover: hover) { .blog-rss:hover { color: var(--fg-1); } }
+
+/* The listing: one .term-row per post (the shared tint on hover and on
+   keyboard focus), roomier than the landing readouts since each row holds
+   a sentence. Date and meta stay terminal mono in the block's em scale;
+   title and description switch to the sans stack at fixed rem sizes, as
+   they are prose to read, not output to scan. */
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post-list > li + li { margin-top: 4px; }
+.post-row.term-row {
+  position: relative;
+  display: grid; grid-template-columns: 11ch minmax(0, 1fr); gap: 0 28px; align-items: baseline;
+  padding: 16px 16px; margin: 0 -16px;
+}
+.post-row-date { font-size: max(11px, 0.8em); color: var(--fg-3); white-space: nowrap; }
+.post-row-title {
+  margin: 0; font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600;
+  line-height: 1.3; letter-spacing: -0.01em; color: var(--fg-1); text-wrap: balance;
+}
+/* Titles and summaries name namespaces (Cosmos.Kernel.HAL...): break
+   inside a long token rather than let the page clip it at 320px. */
+.post-row-title, .post-row-desc, .post-title, .post-lede { overflow-wrap: anywhere; }
+/* The title link covers the whole row: one target, one tab stop. */
+.post-row-link { color: inherit; }
+.post-row-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.post-row-link:focus-visible { outline-offset: 4px; }
+@media (hover: hover) {
+  .post-row:hover .post-row-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+}
+.post-row-desc {
+  margin: 6px 0 0; max-width: 70ch;
+  font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--fg-2);
+}
+.post-row-meta { margin: 8px 0 0; font-size: max(11px, 0.72em); color: var(--fg-3); }
+.post-list-empty { margin: 0; font-size: max(11px, 0.85em); color: var(--fg-2); }
+@media (max-width: 640px) {
+  .post-row.term-row { grid-template-columns: minmax(0, 1fr); }
+  .post-row-date { margin-bottom: 4px; }
+}
+
+/* The article: a 720px reading column (about 75 characters a line at the
+   body size), centered in the page container. */
+.post { max-width: calc(720px + 64px); }
+@media (max-width: 768px) { .post { max-width: calc(720px + 48px); } }
+/* gap, not a space in the markup: a flex item drops its trailing space. */
+.post-back {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 20px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--fg-2);
+}
+@media (hover: hover) { .post-back:hover { color: var(--fg-1); } }
+.post-header { margin-bottom: 40px; }
+/* Same voice as the section eyebrows: mono caps over the title. */
+.post-kicker {
+  margin: 0 0 16px; font-family: var(--font-mono); font-size: var(--text-xs);
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3);
+}
+.post-title {
+  margin: 0 0 18px; font-family: var(--font-sans); font-weight: 600;
+  /* rem terms, like .hero-title, so text-only zoom scales the title too. */
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  line-height: 1.08; letter-spacing: -0.03em; color: var(--fg-1); text-wrap: balance;
+}
+.post-lede { margin: 0; font-size: 1.1875rem; line-height: 1.6; color: var(--fg-2); text-wrap: pretty; }
+.post-authors { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; margin: 20px 0 0; padding: 0; }
+.post-authors a {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+  font-size: 14px; color: var(--fg-1);
+}
+.post-authors img {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-3); border: 1px solid var(--border-1);
+}
+@media (hover: hover) { .post-authors a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+.post-cover {
+  width: 100%; height: auto; margin: 0 0 40px;
+  border-radius: var(--radius-lg); border: 1px solid var(--border-1);
+}
+
+/* Post body. Everything inside comes from Markdown, so the rules target
+   plain elements; :where() keeps their specificity at one class and lets
+   a post's own inline HTML override them. */
+.prose { font-size: 1.0625rem; line-height: 1.75; color: var(--fg-1); overflow-wrap: break-word; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose :where(p, ul, ol, blockquote, pre, figure, .table-wrap, hr) { margin: 0 0 1.4em; }
+.prose > img { margin: 0 auto 1.4em; }
+.prose :where(h2, h3, h4, h5, h6) {
+  margin: 2em 0 0.6em; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--fg-1);
+  scroll-margin-top: 84px;
+}
+.prose h2 { font-size: 1.75rem; }
+.prose h3 { font-size: 1.375rem; }
+.prose :where(h4, h5, h6) { font-size: 1.125rem; letter-spacing: -0.01em; }
+/* Cream links in dark mode (the accent), ink on light where cream has no
+   contrast: the page stays monochrome, as everywhere else. The ink is close
+   to the body's, so the underline is the cue: --fg-3 (7.35:1 dark, 7.79:1
+   light), not a faint hairline. */
+.prose a {
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--fg-3); text-decoration-thickness: 1px;
+}
+[data-theme='light'] .prose a { color: var(--fg-1); }
+@media (hover: hover) { .prose a:hover { text-decoration-color: currentColor; } }
+.prose strong { font-weight: 600; }
+.prose :where(ul, ol) { padding-left: 1.4em; }
+.prose li + li { margin-top: 0.35em; }
+.prose li > :where(ul, ol) { margin: 0.35em 0 0; }
+.prose li::marker { color: var(--fg-3); }
+.prose blockquote { padding: 0 0 0 1.1em; border-left: 2px solid var(--accent-line); color: var(--fg-2); }
+[data-theme='light'] .prose blockquote { border-left-color: var(--border-3); }
+.prose hr { border: 0; border-top: 1px solid var(--border-1); margin: 2.5em 0; }
+.prose img { height: auto; border-radius: var(--radius-md); }
+.prose figure img { margin: 0 auto; }
+.prose figcaption { margin-top: 10px; font-size: 0.875rem; line-height: 1.5; color: var(--fg-3); text-align: center; }
+/* Inline code: the design system's .cs-code-inline. */
+.prose :not(pre) > code {
+  font-family: var(--font-mono); font-size: 0.875em; padding: 2px 6px;
+  background: var(--bg-2); border: 1px solid var(--border-1); border-radius: var(--radius-sm);
+  color: var(--accent);
+}
+[data-theme='light'] .prose :not(pre) > code { color: var(--fg-1); }
+/* Code blocks, highlighted by Shiki with both palettes as variables: the
+   [data-theme] attribute picks one, so the nav toggle recolors code with
+   no re-render. Opaque bg-1 so the starfield never runs under the text. */
+.prose pre {
+  padding: 16px 20px; overflow-x: auto; tab-size: 4;
+  font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.65;
+  background: var(--bg-1); border: 1px solid var(--border-1); border-radius: var(--radius-md);
+}
+.prose pre code { font: inherit; }
+.prose .shiki, .prose .shiki span { color: var(--shiki-dark); }
+[data-theme='light'] .prose .shiki, [data-theme='light'] .prose .shiki span { color: var(--shiki-light); }
+/* Tables scroll in their own wrapper (scripts/blog.mjs adds it, focusable
+   for keyboard scrolling): `display: block` on the table itself would drop
+   its table semantics in some screen readers. */
+.prose .table-wrap { max-width: 100%; overflow-x: auto; }
+.prose table { border-collapse: collapse; font-size: 0.9375rem; line-height: 1.55; }
+.prose :where(th, td) { padding: 8px 14px; border: 1px solid var(--border-1); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; background: var(--bg-2); }
+
+.post-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; padding: 0; }
+.post-tags li {
+  padding: 4px 10px; border: 1px solid var(--border-1); border-radius: 999px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--fg-2);
+}
+
+.post-comments { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--border-1); }
+.post-comments-title { margin: 0 0 8px; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.015em; }
+.post-comments-sub { margin: 0 0 24px; max-width: 66ch; font-size: 15px; line-height: 1.6; color: var(--fg-2); }
+.post-comments-closed { margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--fg-3); }
+
+/* ============================================================
    Footer
    ============================================================ */
 .footer { border-top: 1px solid var(--border-1); padding: 64px 0 32px; }
@@ -972,6 +1144,6 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 [data-theme='light'] :focus-visible { outline-color: var(--fg-1); }
 
 /* Fallback for engines that ignore scroll-padding on focus scrolling. */
-#top, #features, #projects, #timeline, #contributors, #main {
+#top, #features, #projects, #timeline, #contributors, #main, #comments {
   scroll-margin-top: 84px;
 }

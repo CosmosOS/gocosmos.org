@@ -3,10 +3,17 @@ import { ICONS } from '../icons';
 import { useTheme } from '../hooks/useTheme';
 import { useMotionToggle } from '../hooks/useMotion';
 import { LOCALES, useI18n } from '../i18n';
+import type { Route } from '../routes';
+import { BLOG_PATH } from '../blog/posts';
+import { BLOG } from '../blog/strings';
 import { VortexLabel } from './VortexLabel';
 
-export function Nav() {
-  const { t, locale } = useI18n();
+export function Nav({ route }: { route: Route }) {
+  const { t, locale, info } = useI18n();
+  const onHome = route.page === 'home';
+  // Section links are in-page anchors on the landing page, and go back to it
+  // from the blog.
+  const home = onHome ? '' : info.path;
   const [theme, setTheme] = useTheme();
   const [motionOff, setMotionOff] = useMotionToggle();
   // State-bearing aria-labels only after mount: the prerendered HTML must be
@@ -16,8 +23,9 @@ export function Nav() {
   // The page's only "Get started": the hero deliberately has none, so the
   // button slides into the nav once the visitor scrolls past the hero CTA
   // row. False on the server too: every visit starts at the top of the page
-  // with that row on screen.
-  const [ctaShown, setCtaShown] = useState(false);
+  // with that row on screen. The blog has no hero, so it is there from the
+  // start (same value on both sides, no slide-in on load).
+  const [ctaShown, setCtaShown] = useState(!onHome);
 
   useEffect(() => {
     const heroCtas = document.querySelector('.hero-ctas');
@@ -38,20 +46,36 @@ export function Nav() {
   return (
     <header className="nav">
       <div className="nav-inner glass">
-        <a className="nav-brand" href="#top">
+        <a className="nav-brand" href={onHome ? '#top' : info.path}>
           <img src="/assets/cosmos-logo.png" alt="Cosmos" />
         </a>
         <nav className="nav-links">
-          <a href="#features">{t.nav.features}</a>
-          <a href="#projects">{t.nav.projects}</a>
-          <a href="#timeline">{t.nav.history}</a>
+          <a href={`${home}#features`}>{t.nav.features}</a>
+          <a href={`${home}#projects`}>{t.nav.projects}</a>
+          <a href={`${home}#timeline`}>{t.nav.history}</a>
+          {/* The blog is in English: hreflang says so from /fr/ and /zh/.
+              aria-current: "page" on the list itself, "true" (inside the
+              blog) on a post. */}
+          <a
+            href={BLOG_PATH}
+            hrefLang={locale === 'en' ? undefined : 'en'}
+            aria-current={route.page === 'blog' ? 'page' : route.page === 'post' ? 'true' : undefined}
+          >
+            {t.nav.blog}
+            {t.nav.blogInEnglish && <span className="sr-only">{t.nav.blogInEnglish}</span>}
+          </a>
         </nav>
         <div className="nav-actions">
           {/* Plain links to the other prerendered pages: each language is its
               own URL, so a crawler and a bookmark both land on the right copy.
               hreflang lets assistive tech announce the target language;
-              lang makes "中文" read in Chinese, not as English gibberish. */}
-          <nav className="lang-switch" aria-label={t.nav.language}>
+              lang makes "中文" read in Chinese, not as English gibberish.
+              On the blog the current language's link leads to the landing
+              page, not to this one: aria-current="true" marks it current
+              without claiming it is this page, and BLOG.langNote (the
+              footer's copy reuses it) says where the links go. */}
+          {!onHome && <span id="lang-note" hidden>{BLOG.langNote}</span>}
+          <nav className="lang-switch" aria-label={t.nav.language} aria-describedby={onHome ? undefined : 'lang-note'}>
             {LOCALES.map(l => (
               <a
                 key={l.code}
@@ -59,7 +83,7 @@ export function Nav() {
                 hrefLang={l.lang}
                 lang={l.lang}
                 aria-label={l.name}
-                aria-current={l.code === locale ? 'page' : undefined}
+                aria-current={l.code === locale ? (onHome ? 'page' : 'true') : undefined}
               >
                 {l.label}
               </a>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cosmos blog admin</title>
+  <link rel="icon" href="/favicon.ico">
+</head>
+<body>
+  <!-- Sveltia CMS, the blog editor. It reads config.yml next to this file and
+       commits to CosmosOS/gocosmos.org through the GitHub API, so it needs no
+       server: a published post is a commit on master, which the Deploy
+       workflow builds and uploads. Unversioned URL on purpose, as Sveltia
+       recommends: the CMS ships fixes several times a week and keeps its
+       config format stable. See README.md, "Blog". -->
+  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+</body>
+</html>

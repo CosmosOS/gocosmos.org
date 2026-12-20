@@ -20,6 +20,8 @@ export const en: Strings = {
     getStarted: 'Get started',
     getStartedLabel: 'Get started: Cosmos documentation',
     language: 'Language',
+    blog: 'Blog',
+    blogInEnglish: '',
   },
   hero: {
     release: 'NativeAOT release',
@@ -96,6 +98,7 @@ export const en: Strings = {
     features: 'Features',
     projects: 'Projects',
     history: 'History',
+    blog: 'Blog',
     github: 'GitHub',
     issues: 'Issues',
     board: 'Priority board',

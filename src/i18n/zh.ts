@@ -21,6 +21,8 @@ export const zh: Strings = {
     getStarted: '开始使用',
     getStartedLabel: '开始使用：Cosmos 文档',
     language: '语言',
+    blog: '博客',
+    blogInEnglish: '（英文）',
   },
   hero: {
     release: 'NativeAOT 版本',
@@ -97,6 +99,7 @@ export const zh: Strings = {
     features: '特性',
     projects: '项目',
     history: '历史',
+    blog: '博客',
     github: 'GitHub',
     issues: 'Issues',
     board: '优先级看板',

@@ -1,7 +1,12 @@
 import { LOCALES, useI18n } from '../i18n';
+import type { Route } from '../routes';
+import { BLOG_PATH } from '../blog/posts';
 
-export function Footer() {
-  const { t, locale } = useI18n();
+export function Footer({ route }: { route: Route }) {
+  const { t, locale, info } = useI18n();
+  const onHome = route.page === 'home';
+  // Same rule as the nav: anchors on the landing page, back to it elsewhere.
+  const home = onHome ? '' : info.path;
   return (
     <footer className="footer">
       <div className="container footer-inner">
@@ -12,9 +17,15 @@ export function Footer() {
         <div className="footer-cols">
           <div>
             <h4>{t.footer.project}</h4>
-            <a href="#features">{t.footer.features}</a>
-            <a href="#projects">{t.footer.projects}</a>
-            <a href="#timeline">{t.footer.history}</a>
+            <a href={`${home}#features`}>{t.footer.features}</a>
+            <a href={`${home}#projects`}>{t.footer.projects}</a>
+            <a href={`${home}#timeline`}>{t.footer.history}</a>
+            {/* The nav hides its links under 880px: this is the blog's link
+                on phones. */}
+            <a href={BLOG_PATH} hrefLang={locale === 'en' ? undefined : 'en'}>
+              {t.footer.blog}
+              {t.nav.blogInEnglish && <span className="sr-only">{t.nav.blogInEnglish}</span>}
+            </a>
           </div>
           <div>
             <h4>{t.footer.community}</h4>
@@ -36,10 +47,11 @@ export function Footer() {
         <span>BSD 3-Clause · © 2007-2026, CosmosOS, COSMOS Project and Cosmos contributors</span>
         <span className="footer-fine-right">
           {/* Second copy of the nav switcher: the nav hides its own under
-              480px, this one is reachable at every width. */}
-          <nav className="lang-switch" aria-label={t.nav.language}>
+              480px, this one is reachable at every width. aria-current as in
+              the nav ("true" on the blog, whose language link leads home). */}
+          <nav className="lang-switch" aria-label={t.nav.language} aria-describedby={onHome ? undefined : 'lang-note'}>
             {LOCALES.map(l => (
-              <a key={l.code} href={l.path} hrefLang={l.lang} lang={l.lang} aria-label={l.name} aria-current={l.code === locale ? 'page' : undefined}>
+              <a key={l.code} href={l.path} hrefLang={l.lang} lang={l.lang} aria-label={l.name} aria-current={l.code === locale ? (onHome ? 'page' : 'true') : undefined}>
                 {l.label}
               </a>
             ))}

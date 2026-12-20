@@ -24,6 +24,8 @@ export const fr: Strings = {
     getStarted: 'Commencer',
     getStartedLabel: 'Commencer : documentation Cosmos',
     language: 'Langue',
+    blog: 'Blog',
+    blogInEnglish: ' (en anglais)',
   },
   hero: {
     release: 'Version NativeAOT',
@@ -100,6 +102,7 @@ export const fr: Strings = {
     features: 'Fonctionnalités',
     projects: 'Projets',
     history: 'Histoire',
+    blog: 'Blog',
     github: 'GitHub',
     issues: 'Issues',
     board: 'Tableau des priorités',
