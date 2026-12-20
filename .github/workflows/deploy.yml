@@ -5,6 +5,15 @@ on:
   push:
     branches: [master]
 
+# One deploy at a time. Every publish in the blog admin (Sveltia CMS) is a
+# push to master, and a post followed by a quick typo fix lands seconds
+# apart; two rclone syncs into the same docroot would race and leave a
+# half-updated site. A newer push waits for the running deploy (never cancels
+# it mid-sync) and replaces any older one still queued.
+concurrency:
+  group: deploy-gocosmos-org
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

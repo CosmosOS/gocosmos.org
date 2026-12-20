@@ -1,0 +1,29 @@
+name: Check
+on:
+  # Every draft saved in the blog admin is a pull request (cms/posts/<slug>).
+  # Building it here shows a red check on the pull request when a post won't
+  # build (no description, an image without alt text, a bad date...), before
+  # Publish merges it and the Deploy workflow fails on master instead.
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # `npm run build` minus fetch-projects.mjs: the check is about the
+      # code and the posts, and an unauthenticated GitHub API call failing on
+      # a rate limit would turn a good draft red. The committed
+      # src/data/*.json stand in for the live data.
+      - name: Build
+        run: npx tsc --noEmit && npx vite build && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs
