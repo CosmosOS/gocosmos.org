@@ -745,9 +745,10 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 
 /* One notch under the cast size — full 1em on sentence-length values reads
    much heavier than the projects listing's short slugs, so the specs sit
-   between the command line (1em) and the hover descriptions. The rem floor
-   keeps them readable where the vw formula bottoms out. */
-.readout-specs { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: max(0.72rem, 0.85em); }
+   between the command line (1em) and the hover descriptions: --readout-line,
+   the size of every secondary line in the three readouts. The rem floor on
+   top of it keeps these sentences readable where the vw formula bottoms out. */
+.readout-specs { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: max(0.72rem, var(--readout-line)); }
 /* Rows are .term-row / .term-btn / .term-reveal (shared above). */
 .spec-line { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
 .spec-key { color: var(--halo, #F2EBDA); min-width: 6ch; flex-shrink: 0; }
@@ -785,14 +786,17 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
    "yellow" is the cream halo, the same highlight ink as .spec-key and
    .proj-name. HEAD and the branch keep git's cyan/green from the cast
    palette (.term-user is that green). Light mode re-inks everything slate
-   like the prompt does — the page stays monochrome. */
-.commit-line { font-size: 1em; color: var(--halo, #F2EBDA); }
+   like the prompt does — the page stays monochrome.
+   Size: --readout-line, with the Date line under it and the owner half of a
+   project slug. At 1em it was as large as the command that printed it; the
+   full cast size stays with the prompt and the row's title (the subject). */
+.commit-line { font-size: var(--readout-line); color: var(--halo, #F2EBDA); }
 .commit-head { color: #4DD0E1; font-weight: 700; }
 .commit-branch { color: #3DDC84; font-weight: 700; }
 [data-theme='light'] .commit-line { color: var(--fg-1); font-weight: 600; }
 [data-theme='light'] .commit-head, [data-theme='light'] .commit-branch { color: var(--fg-1); }
 /* pre: keeps git's three-space `Date:   ` alignment. */
-.commit-date { white-space: pre; font-size: max(11px, 0.85em); color: var(--fg-3); }
+.commit-date { white-space: pre; font-size: var(--readout-line); color: var(--fg-3); }
 /* The message: git indents it by four columns. Both indents are 4ch at the
    block's 1em (the body's reveal wrapper stays at 1em, only its <p> is
    smaller) so the subject and the smaller body share the same left edge.
@@ -879,7 +883,7 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 .proj-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 /* Wrap instead of ellipsize: the slug is the link's identifying text. */
 .proj-slug { min-width: 0; overflow-wrap: anywhere; font-size: 1em; }
-.proj-owner { color: var(--fg-3); font-size: max(11px, 0.85em); }
+.proj-owner { color: var(--fg-3); font-size: var(--readout-line); }
 .proj-name { color: var(--halo, #F2EBDA); font-weight: 600; }
 [data-theme='light'] .proj-name { color: var(--fg-1); }
 /* The one addition to the shared row: the name underlines, since these

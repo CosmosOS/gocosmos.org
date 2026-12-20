@@ -101,6 +101,13 @@ html:lang(zh-Hans) .footer-cols a { font-weight: 500; }
      size (.term-block's clamp), so it scales with the viewport identically in
      every section, floored at 11px where the vw term bottoms out on mobile. */
   --readout-desc: max(11px, clamp(0.585rem, (100vw - 4rem) / 80, 0.885rem));
+  /* Terminal/readout secondary line: one notch (0.85×) under the command
+     line. The `cosmos --info` specs, the owner half of a project slug and a
+     commit's `commit …` and `Date:` lines all sit here, so only the prompt and
+     a row's bold title (project name, commit subject) are at the full cast
+     size. In em: it resolves where it is used, so the element's parent must be
+     at the block's 1em. Floored at 11px where the block's vw term bottoms out. */
+  --readout-line: max(11px, 0.85em);
 
   /* ---------- Spacing (4px base) ---------- */
   --space-1: 4px;
