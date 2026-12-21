@@ -4,8 +4,7 @@ description: The Cosmos blog is open. What we'll write about here, and the progr
 date: 2026-12-20
 authors:
   - valentinbreiz
-tags:
-  - announcement
+category: announcements
 ---
 
 ![A green terminal on an old screen typing "Hello world!"](/assets/blog/hello-world.webp)

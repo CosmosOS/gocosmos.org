@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Post } from '../blog/posts';
-import { BLOG_PATH, avatarUrl, formatDate } from '../blog/posts';
+import { BLOG_PATH, avatarUrl, categoryLabel, categoryPath, formatDate } from '../blog/posts';
 import { BLOG } from '../blog/strings';
 import { Comments } from './Comments';
 
@@ -48,7 +48,10 @@ export function BlogPost({ post }: { post: Post | null }) {
         <a className="post-back" href={BLOG_PATH}><span aria-hidden="true">←</span>{BLOG.back}</a>
         <header className="post-header">
           <p className="post-kicker">
-            <time dateTime={post.date}>{formatDate(post.date)}</time> · {BLOG.readingTime(post.readingMinutes)}
+            <a href={categoryPath(post.category)} aria-label={BLOG.categoryLink(categoryLabel(post.category))}>
+              {categoryLabel(post.category)}
+            </a>
+            {' · '}<time dateTime={post.date}>{formatDate(post.date)}</time> · {BLOG.readingTime(post.readingMinutes)}
           </p>
           <h1 className="post-title">{post.title}</h1>
           <p className="post-lede">{post.description}</p>
@@ -71,11 +74,6 @@ export function BlogPost({ post }: { post: Post | null }) {
         )}
         {/* Rendered and highlighted at build time by scripts/blog.mjs. */}
         <div className="prose" ref={prose} dangerouslySetInnerHTML={{ __html: post.html }} />
-        {post.tags.length > 0 && (
-          <ul className="post-tags" aria-label={BLOG.tags}>
-            {post.tags.map(t => <li key={t}>#{t}</li>)}
-          </ul>
-        )}
         <section className="post-comments" aria-labelledby="comments">
           <h2 id="comments" className="post-comments-title">{BLOG.comments.title}</h2>
           <Comments slug={post.slug} />

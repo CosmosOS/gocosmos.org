@@ -21,9 +21,30 @@ export const BLOG = {
   /** Description of the language switch on blog pages: its links lead to
    *  the landing pages, since the blog has no translation. */
   langNote: 'The blog is in English only. These links open the home page in each language.',
+  search: {
+    /** Name of the search landmark (the form around the field and the
+     *  category buttons). */
+    region: 'Search the blog',
+    label: 'Search',
+    /** Short: it has to fit a 320px screen beside the label. */
+    placeholder: 'kernel, ARM64, GC',
+    categories: 'Category',
+    all: 'All',
+    clear: 'Clear filters',
+    /** The line above the list, read out after each change: "3 posts",
+     *  "1 post in Releases matches “GC”", "No posts match “GC”." */
+    status: (count: number, category: string | null, query: string) => {
+      const where = category ? ` in ${category}` : '';
+      const what = query ? ` ${count === 1 ? 'matches' : 'match'} “${query}”` : '';
+      return count === 0
+        ? `No posts${where}${what}.`
+        : `${count} ${count === 1 ? 'post' : 'posts'}${where}${what}`;
+    },
+  },
   back: 'All posts',
   authors: 'Authors',
-  tags: 'Tags',
+  /** The post page's link to the list filtered to its category. */
+  categoryLink: (label: string) => `All ${label} posts`,
   /** Link name of an author: the visible login plus where it goes. */
   authorProfile: (login: string) => `${login} on GitHub`,
   notFound: {

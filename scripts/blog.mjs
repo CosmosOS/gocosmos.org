@@ -3,11 +3,12 @@
 // reads and renders them in Node, so visitors download HTML, never a Markdown
 // parser or a highlighter. Two consumers:
 //   - blogPlugin(), the Vite plugin in vite.config.ts: the `virtual:blog`
-//     module (post list + one lazy chunk per post body), /blog/feed.xml, and
-//     the dev server's /admin/ route;
+//     module (post list, categories, one lazy chunk per post body),
+//     /blog/feed.xml, /blog/search.json, and the dev server's /admin/ route;
 //   - scripts/prerender.mjs, through the SSR bundle, which writes one static
 //     page per post.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
@@ -17,6 +18,7 @@ import { createHighlighter } from 'shiki';
 export const SITE = 'https://gocosmos.org';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const CONTENT_DIR = resolve(ROOT, 'content/blog');
+const ADMIN_CONFIG = resolve(ROOT, 'public/admin/config.yml');
 
 const VIRTUAL_ID = 'virtual:blog';
 const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID;
@@ -136,13 +138,38 @@ function markdownToHtml(markdown, highlighter, slug) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Categories                                                          */
+/* ------------------------------------------------------------------ */
+
+/** The category list, read from the admin's `category` select field
+ *  (public/admin/config.yml): one list for the editor's picker and the
+ *  site's filter, so they can't drift apart. [{ value, label }], in the
+ *  admin's order. */
+export function loadCategories() {
+  const fail = msg => { throw new Error(`blog: public/admin/config.yml: ${msg}`); };
+  const config = parseYaml(readFileSync(ADMIN_CONFIG, 'utf8')) ?? {};
+  const field = config.collections?.find(c => c.name === 'posts')?.fields?.find(f => f.name === 'category');
+  if (!Array.isArray(field?.options) || field.options.length === 0) {
+    fail('the posts collection needs a `category` select field with options');
+  }
+  return field.options.map(o => {
+    const value = typeof o === 'string' ? o : o?.value;
+    const label = typeof o === 'string' ? o : o?.label;
+    if (typeof value !== 'string' || !SLUG_RE.test(value) || typeof label !== 'string') {
+      fail('each category option needs a lowercase `value` (it shows in URLs) and a `label`');
+    }
+    return { value, label };
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Posts                                                               */
 /* ------------------------------------------------------------------ */
 
 const FRONT_MATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
 /** Splits a post file and checks the fields every page needs. */
-function parsePost(file, raw) {
+function parsePost(file, raw, categories) {
   const slug = basename(file, '.md');
   const fail = msg => { throw new Error(`blog: content/blog/${slug}.md: ${msg}`); };
   if (!SLUG_RE.test(slug)) fail('file name must be lowercase letters, digits and hyphens');
@@ -162,6 +189,10 @@ function parsePost(file, raw) {
   if (!description) fail('`description` is required');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) fail('`date` must be YYYY-MM-DD');
   if (str(data.cover) && !str(data.cover_alt)) fail('`cover_alt` is required when there is a `cover`');
+  const category = str(data.category);
+  if (!categories.some(c => c.value === category)) {
+    fail(`\`category\` must be one of ${categories.map(c => c.value).join(', ')} (public/admin/config.yml)`);
+  }
 
   // ~230 words a minute, code included: rough, but it only has to be honest.
   const words = body.split(/\s+/).filter(Boolean).length;
@@ -172,7 +203,7 @@ function parsePost(file, raw) {
       description,
       date,
       authors: list(data.authors).map(a => a.replace(/^@/, '')),
-      tags: list(data.tags),
+      category,
       cover: str(data.cover) || null,
       coverAlt: str(data.cover_alt),
       readingMinutes: Math.max(1, Math.round(words / 230)),
@@ -181,24 +212,52 @@ function parsePost(file, raw) {
   };
 }
 
-function readPostFiles() {
+function readPostFiles(categories = loadCategories()) {
   if (!existsSync(CONTENT_DIR)) return [];
   return readdirSync(CONTENT_DIR)
     .filter(f => f.endsWith('.md'))
-    .map(f => parsePost(f, readFileSync(join(CONTENT_DIR, f), 'utf8')));
+    .map(f => parsePost(f, readFileSync(join(CONTENT_DIR, f), 'utf8'), categories))
+    // Newest first, then by title for a stable order.
+    .sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.meta.title.localeCompare(b.meta.title));
 }
 
-/** Every post's metadata, newest first (then by title, for a stable order). */
+/** Every post's metadata, newest first. */
 export function loadPostIndex() {
-  return readPostFiles()
-    .map(p => p.meta)
-    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return readPostFiles().map(p => p.meta);
 }
 
 /** One post rendered to HTML. */
 export async function renderPost(file, raw) {
-  const { meta, body } = parsePost(file, raw);
+  const { meta, body } = parsePost(file, raw, loadCategories());
   return { ...meta, html: markdownToHtml(body, await getHighlighter(), meta.slug) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Search                                                              */
+/* ------------------------------------------------------------------ */
+
+const decodeEntities = s => s
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/** Lowercase, accents and extra spaces dropped: what the search compares.
+ *  Same function as normalizeSearch() in src/blog/posts.ts, which applies it
+ *  to the visitor's query. */
+const normalizeSearch = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** /blog/search.json: each post's body as plain searchable text, by slug
+ *  (code included: people search for API names). The list page fetches it
+ *  the first time someone uses the search box, so the posts' text never
+ *  weighs on a page load; titles, summaries, categories and authors are
+ *  searchable before it arrives. */
+export async function renderSearchIndex() {
+  const highlighter = await getHighlighter();
+  const index = {};
+  for (const { meta, body } of readPostFiles()) {
+    index[meta.slug] = normalizeSearch(decodeEntities(stripTags(markdownToHtml(body, highlighter, meta.slug))));
+  }
+  return JSON.stringify(index);
 }
 
 /* ------------------------------------------------------------------ */
@@ -213,15 +272,17 @@ const rfc822 = date => new Date(`${date}T00:00:00Z`).toUTCString();
 
 export async function renderFeed() {
   const highlighter = await getHighlighter();
-  const posts = readPostFiles()
-    .map(({ meta, body }) => ({ ...meta, html: markdownToHtml(body, highlighter, meta.slug) }))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const categories = loadCategories();
+  const label = value => categories.find(c => c.value === value).label;
+  const posts = readPostFiles(categories)
+    .map(({ meta, body }) => ({ ...meta, html: markdownToHtml(body, highlighter, meta.slug) }));
   const items = posts.map(p => `    <item>
       <title>${escapeHtml(p.title)}</title>
       <link>${SITE}/blog/${p.slug}/</link>
       <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
       <pubDate>${rfc822(p.date)}</pubDate>
-${p.authors.map(a => `      <dc:creator>${escapeHtml(a)}</dc:creator>\n`).join('')}${p.tags.map(t => `      <category>${escapeHtml(t)}</category>\n`).join('')}      <description>${escapeHtml(p.description)}</description>
+${p.authors.map(a => `      <dc:creator>${escapeHtml(a)}</dc:creator>\n`).join('')}      <category>${escapeHtml(label(p.category))}</category>
+      <description>${escapeHtml(p.description)}</description>
       <content:encoded>${cdata(absolutize(p.html))}</content:encoded>
     </item>`).join('\n');
   // lastBuildDate is the newest post's date, not the clock: an unchanged
@@ -247,6 +308,8 @@ ${items}
 /* ------------------------------------------------------------------ */
 
 const isPostFile = id => id.startsWith(CONTENT_DIR + '/') && id.endsWith('.md');
+// The admin config holds the category list, so it feeds the blog too.
+const isBlogSource = id => isPostFile(id) || id === ADMIN_CONFIG;
 
 export function blogPlugin() {
   let ssr = false;
@@ -263,13 +326,24 @@ export function blogPlugin() {
       // No this.addWatchFile(CONTENT_DIR): the dev server feeds watch files to
       // its import analysis, which can't resolve a folder. configureServer
       // and handleHotUpdate below invalidate this module instead.
-      const posts = loadPostIndex();
+      const categories = loadCategories();
+      const files = readPostFiles(categories);
+      const posts = files.map(p => p.meta);
       // Absolute file paths: the importer is virtual, so there is no
       // directory to resolve a relative path against.
       const loaders = posts
         .map(p => `  ${JSON.stringify(p.slug)}: () => import(${JSON.stringify(join(CONTENT_DIR, `${p.slug}.md`))}),`)
         .join('\n');
-      return `export const posts = ${JSON.stringify(posts)};\nexport const bodies = {\n${loaders}\n};\n`;
+      // search.json keeps one address; a version from the posts' text makes
+      // a browser fetch it again after a post is added or edited.
+      const version = createHash('sha256').update(JSON.stringify(files.map(f => [f.meta.slug, f.body]))).digest('hex').slice(0, 10);
+      return [
+        `export const posts = ${JSON.stringify(posts)};`,
+        `export const categories = ${JSON.stringify(categories)};`,
+        `export const searchIndexUrl = ${JSON.stringify(`/blog/search.json?v=${version}`)};`,
+        `export const bodies = {\n${loaders}\n};`,
+        '',
+      ].join('\n');
     },
 
     async transform(code, id) {
@@ -283,7 +357,7 @@ export function blogPlugin() {
     // file changes the list: reload the page instead of patching one module.
     configureServer(server) {
       const reload = file => {
-        if (!isPostFile(file)) return;
+        if (!isBlogSource(file)) return;
         const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID);
         if (mod) server.moduleGraph.invalidateModule(mod);
         server.ws.send({ type: 'full-reload' });
@@ -302,11 +376,16 @@ export function blogPlugin() {
           res.end(await renderFeed());
           return;
         }
+        if (url === '/blog/search.json') {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(await renderSearchIndex());
+          return;
+        }
         next();
       });
     },
     handleHotUpdate({ file, server }) {
-      if (!isPostFile(file)) return undefined;
+      if (!isBlogSource(file)) return undefined;
       const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID);
       if (mod) server.moduleGraph.invalidateModule(mod);
       server.ws.send({ type: 'full-reload' });
@@ -316,6 +395,7 @@ export function blogPlugin() {
     async generateBundle() {
       if (ssr) return;
       this.emitFile({ type: 'asset', fileName: 'blog/feed.xml', source: await renderFeed() });
+      this.emitFile({ type: 'asset', fileName: 'blog/search.json', source: await renderSearchIndex() });
     },
   };
 }

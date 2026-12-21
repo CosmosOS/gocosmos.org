@@ -66,7 +66,7 @@ authors:
   - valentinbreiz        # GitHub usernames
 cover: /assets/blog/arm64-boot.webp   # optional
 cover_alt: QEMU booting the HelloWorld kernel on ARM64
-tags: [gen3, arm64]                   # optional
+category: devlogs
 ---
 
 The body, in Markdown. Code blocks are highlighted at build time.
@@ -76,9 +76,22 @@ The body, in Markdown. Code blocks are highlighted at build time.
 code with Shiki, both palettes so the theme toggle recolors code), and
 `scripts/prerender.mjs` writes one static page per post. Visitors download
 neither a Markdown parser nor a highlighter, and each post body is its own
-small chunk. A post with a missing title, description or date, an image
-without a description (alt text), or a cover without `cover_alt` fails the
-build with the file name, rather than deploying a broken page.
+small chunk. A post with a missing title, description or date, a category
+that isn't in the list, an image without a description (alt text), or a
+cover without `cover_alt` fails the build with the file name, rather than
+deploying a broken page.
+
+Every post has one category. The list lives in one place, the `category`
+field's `options` in `public/admin/config.yml`: the admin offers them, and
+the build reads them for the filter on `/blog/` and checks each post against
+them. A category's `value` shows in URLs (`/blog/?category=devlogs`), so
+rename a category by changing its `label` only.
+
+`/blog/` has a search box and a filter by category, both kept in the
+address (`/blog/?q=gc&category=releases`), so a filtered list can be linked.
+The search looks at titles, summaries, categories and authors in the page,
+and at the posts' text in `/blog/search.json`, built with the site and
+fetched the first time someone searches.
 
 ### Writing in the admin
 

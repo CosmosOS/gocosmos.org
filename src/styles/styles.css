@@ -931,11 +931,73 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 }
 @media (hover: hover) { .blog-rss:hover { color: var(--fg-1); } }
 
+/* Search and category filter, between the header and the listing: the
+   site's only form controls, in the mono voice of the readout below. */
+/* Inset like the readout's text (.term-block's 10px), so the field, the
+   prompt and the post dates share one left edge. */
+/* minmax(0, 1fr): a grid track never shrinks below an input's intrinsic
+   width otherwise, and the field overflowed a 320px screen. */
+.blog-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 0 36px; padding: 0 10px; }
+/* The box is the field (the input inside is bare), so it carries the focus
+   ring, the same one as every other control. Its border is --fg-3 (7.35:1
+   dark, 7.8:1 light): a hairline would leave nothing to show where to
+   type. */
+.blog-search {
+  display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 0 16px;
+  background: var(--bg-1); border: 1px solid var(--fg-3); border-radius: var(--radius-md);
+  font-family: var(--font-mono); font-size: 14px;
+}
+.blog-search:focus-within { outline: 2px solid var(--halo, #F2EBDA); outline-offset: 2px; }
+.blog-search-label { flex-shrink: 0; color: var(--fg-2); cursor: text; }
+.blog-search input {
+  flex: 1; min-width: 0; height: 46px; margin: 0; padding: 0;
+  background: none; border: 0; color: var(--fg-1); font: inherit;
+}
+.blog-search input:focus-visible { outline: none; }
+.blog-search input::placeholder { color: var(--fg-3); opacity: 1; }
+/* Chromium's clear button is a blue glyph of its own; the same cross in the
+   page's ink instead. (Firefox draws none: Escape clears the field.) */
+.blog-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer;
+  background: var(--fg-2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.blog-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.blog-cats-label {
+  margin-right: 6px; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3);
+}
+/* Toggle buttons. Their text names them, so the outline is decoration; the
+   pressed one is filled with the text ink, a state no hover tint can be
+   mistaken for. */
+.blog-cat {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  background: none; border: 1px solid var(--border-2); border-radius: var(--radius-pill);
+  font-family: var(--font-mono); font-size: 13px; color: var(--fg-2); cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+}
+.blog-cat-count { color: var(--fg-3); }
+.blog-cat[aria-pressed='true'] { background: var(--fg-1); border-color: var(--fg-1); color: var(--bg-0); }
+.blog-cat[aria-pressed='true'] .blog-cat-count { color: inherit; }
+@media (hover: hover) {
+  .blog-cat:not([aria-pressed='true']):hover { color: var(--fg-1); border-color: var(--border-3); }
+}
+
 /* The listing: one .term-row per post (the shared tint on hover and on
    keyboard focus), roomier than the landing readouts since each row holds
    a sentence. Date and meta stay terminal mono in the block's em scale;
    title and description switch to the sans stack at fixed rem sizes, as
    they are prose to read, not output to scan. */
+/* What the filters left: "3 posts", "No posts match …", in the size of a
+   row's meta line, with the way back to the full list beside it. */
+.post-list-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin: -6px 0 10px; }
+.post-list-status { margin: 0; font-size: max(11px, 0.72em); color: var(--fg-3); overflow-wrap: anywhere; }
+.blog-clear {
+  min-height: 32px; margin: 0; padding: 0; background: none; border: 0; cursor: pointer;
+  font-family: inherit; font-size: max(11px, 0.72em); color: var(--fg-2);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fg-3);
+}
+@media (hover: hover) { .blog-clear:hover { color: var(--fg-1); } }
 .post-list { list-style: none; margin: 0; padding: 0; }
 .post-list > li + li { margin-top: 4px; }
 .post-row.term-row {
@@ -985,6 +1047,12 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
   margin: 0 0 16px; font-family: var(--font-mono); font-size: var(--text-xs);
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3);
 }
+/* The category leads to the list filtered to it. */
+.post-kicker a {
+  color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--fg-3);
+}
+@media (hover: hover) { .post-kicker a:hover { color: var(--fg-1); text-decoration-color: currentColor; } }
 .post-title {
   margin: 0 0 18px; font-family: var(--font-sans); font-weight: 600;
   /* rem terms, like .hero-title, so text-only zoom scales the title too. */
@@ -1068,12 +1136,6 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 .prose table { border-collapse: collapse; font-size: 0.9375rem; line-height: 1.55; }
 .prose :where(th, td) { padding: 8px 14px; border: 1px solid var(--border-1); text-align: left; vertical-align: top; }
 .prose th { font-weight: 600; background: var(--bg-2); }
-
-.post-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; padding: 0; }
-.post-tags li {
-  padding: 4px 10px; border: 1px solid var(--border-1); border-radius: 999px;
-  font-family: var(--font-mono); font-size: 12px; color: var(--fg-2);
-}
 
 .post-comments { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--border-1); }
 .post-comments-title { margin: 0 0 8px; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.015em; }

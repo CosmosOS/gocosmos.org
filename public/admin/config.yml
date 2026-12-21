@@ -78,6 +78,9 @@ collections:
     sortable_fields:
       fields: [date, title]
       default: { field: date, direction: descending }
+    view_groups:
+      - label: Category
+        field: category
     fields:
       - name: title
         label: Title
@@ -113,15 +116,24 @@ collections:
         widget: string
         required: false
         hint: What the cover shows, for people who can't see it. Required if there is a cover (the site build refuses a cover without it).
-      - name: tags
-        label: Tags
-        label_singular: Tag
-        widget: list
-        required: false
-        field:
-          name: tag
-          label: Tag
-          widget: string
+      # The site's /blog/ filter reads this list too (scripts/blog.mjs), and
+      # a value shows in URLs (/blog/?category=releases): to rename a
+      # category, change its label and keep its value. A post whose category
+      # is not in the list fails the build.
+      - name: category
+        label: Category
+        widget: select
+        options:
+          - { label: Announcements, value: announcements }
+          - { label: Releases, value: releases }
+          - { label: Devlogs, value: devlogs }
+          - { label: Tutorials, value: tutorials }
+          - { label: Community, value: community }
+        hint: >-
+          Announcements: news about the project. Releases: what a version
+          brings. Devlogs: work in progress and how the kernel works inside.
+          Tutorials: step-by-step guides. Community: what people build with
+          Cosmos.
       - name: body
         label: Body
         widget: richtext
