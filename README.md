@@ -52,8 +52,8 @@ client picks the locale from the URL, so translations can be previewed with
 ## Blog
 
 `/blog/` lists the posts, `/blog/<slug>/` shows one, `/blog/feed.xml` is the
-RSS feed. The blog is in English only; the nav and footer of every language
-link to it.
+RSS feed. The blog is in English only; the nav, the hero's buttons and the
+footer of every language link to it.
 
 Posts are Markdown files with YAML front matter in `content/blog/<slug>.md`:
 

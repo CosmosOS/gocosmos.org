@@ -4,12 +4,13 @@ import 'asciinema-player/dist/bundle/asciinema-player.css';
 import { ICONS } from '../icons';
 import { motionOff, subscribeMotion } from '../hooks/useMotion';
 import { useI18n } from '../i18n';
+import { BLOG_PATH } from '../blog/posts';
 
 /** Shown until the GitHub API answers (and if it never does). */
 const FALLBACK_VERSION = 'v3.0.79';
 
 export function Hero() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const playerRef = useRef<HTMLDivElement>(null);
   const [version, setVersion] = useState(FALLBACK_VERSION);
 
@@ -199,6 +200,19 @@ export function Hero() {
           </a>
           <a className="btn btn-secondary btn-lg glass" href="https://github.com/CosmosOS/Cosmos/tree/gen3" target="_blank" rel="noreferrer">
             {ICONS.github}<span>{t.hero.star}</span>
+          </a>
+          {/* The blog is a page of this site: same tab, unlike its two
+              neighbours. It is in English, which hreflang and the link's
+              name say from /fr/ and /zh/, as the top bar's link does. The
+              name is an aria-label here, not a hidden span: in a flex
+              button Chrome puts a space before one ("博客 （英文）"). */}
+          <a
+            className="btn btn-secondary btn-lg glass"
+            href={BLOG_PATH}
+            hrefLang={locale === 'en' ? undefined : 'en'}
+            aria-label={t.nav.blogInEnglish ? `${t.nav.blog}${t.nav.blogInEnglish}` : undefined}
+          >
+            {ICONS.newspaper}<span>{t.nav.blog}</span>
           </a>
         </div>
       </div>
