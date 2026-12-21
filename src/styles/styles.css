@@ -1005,42 +1005,70 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 @media (hover: hover) { .blog-clear:hover { text-decoration-color: currentColor; } }
 
 /* The listing: one .term-row per post (the shared tint on hover and on
-   keyboard focus), roomier than the landing readouts since each row holds
-   a sentence. Date and meta stay terminal mono in the block's em scale;
-   title and description switch to the sans stack at fixed rem sizes, as
-   they are prose to read, not output to scan. */
-.post-list { list-style: none; margin: 0; padding: 0; }
-.post-list > li + li { margin-top: 4px; }
-.post-row.term-row {
-  position: relative;
-  display: grid; grid-template-columns: 11ch minmax(0, 1fr); gap: 0 28px; align-items: baseline;
-  padding: 16px 16px; margin: 0 -16px;
+   keyboard focus), written like a commit of the History readout (.commit):
+   an info line, then the title and summary indented by four columns. All
+   mono, on the readouts' three sizes: the title at the block's 1em like a
+   commit subject or a project name, the summary and the info line at
+   --readout-line. The summary sits one notch above the landing readouts'
+   descriptions (--readout-desc) because it is always shown and is what
+   the visitor reads to pick a post. */
+.post-list { list-style: none; margin: 0; padding: 0; line-height: 1.6; }
+/* A blank line between entries, as git prints between commits. */
+.post-list > li + li { margin-top: 0.75em; }
+.post-row.term-row { position: relative; display: flex; flex-direction: column; }
+/* Shown first, read last (see BlogIndex.tsx): `ls -l`-style columns that
+   wrap as whole columns on a phone rather than mid-word. */
+.post-row-info {
+  order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch; margin: 0;
+  font-size: var(--readout-line); color: var(--fg-3);
 }
-.post-row-date { font-size: max(11px, 0.8em); color: var(--fg-3); white-space: nowrap; }
+/* The authors' GitHub pictures, the last column. 1.5em: as tall as the
+   line's text box, so a picture doesn't make the line taller. Round, with
+   the same empty disc and hairline as the post page's author list
+   (.post-authors img) while the picture loads. */
+.post-row-authors { display: inline-flex; gap: 0.4em; }
+.post-row-authors img {
+  width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: var(--bg-3); border: 1px solid var(--border-1);
+}
+/* The directory in `ls --color` blue, as printed by `ls blog/` above. */
+.post-row-cat { color: #6CA4F8; font-weight: 700; }
+[data-theme='light'] .post-row-cat { color: var(--fg-1); }
+/* git's four-column indent, set once on the wrapper at the block's 1em so
+   the title and the smaller summary share one left edge (as .commit-subject
+   and .commit-reveal do). */
+.post-row-body { margin-top: 0.4em; padding-left: 4ch; }
+/* The project name's look (.proj-name): these rows are links too. */
 .post-row-title {
-  margin: 0; font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600;
-  line-height: 1.3; letter-spacing: -0.01em; color: var(--fg-1); text-wrap: balance;
+  margin: 0; font: inherit; font-weight: 600; letter-spacing: 0;
+  color: var(--halo, #F2EBDA); text-wrap: balance;
 }
+[data-theme='light'] .post-row-title { color: var(--fg-1); }
 /* Titles and summaries name namespaces (Cosmos.Kernel.HAL...): break
    inside a long token rather than let the page clip it at 320px. */
 .post-row-title, .post-row-desc, .post-title, .post-lede { overflow-wrap: anywhere; }
 /* The title link covers the whole row: one target, one tab stop. */
-.post-row-link { color: inherit; }
-.post-row-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-.post-row-link:focus-visible { outline-offset: 4px; }
+.post-row-link { color: inherit; text-decoration: none; }
+/* 8px: .term-row's radius, so the focus ring follows the tinted row. */
+.post-row-link::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
+/* The focus ring goes round the whole row, the link's real target, as it
+   does on a project row (the link there is the row itself): it is drawn on
+   the ::after that stretches over the row, with the global :focus-visible
+   ring's ink and offset. */
+.post-row-link:focus-visible { outline: none; }
+.post-row-link:focus-visible::after { outline: 2px solid var(--halo, #F2EBDA); outline-offset: 2px; }
+[data-theme='light'] .post-row-link:focus-visible::after { outline-color: var(--fg-1); }
+.post-row:has(.post-row-link:focus-visible) .post-row-title { text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: hover) {
-  .post-row:hover .post-row-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .post-row:hover .post-row-title { text-decoration: underline; text-underline-offset: 3px; }
 }
-.post-row-desc {
-  margin: 6px 0 0; max-width: 70ch;
-  font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--fg-2);
-}
-.post-row-meta { margin: 8px 0 0; font-size: max(11px, 0.72em); color: var(--fg-3); }
-.post-list-empty { margin: 0; font-size: max(11px, 0.85em); color: var(--fg-2); }
-@media (max-width: 640px) {
-  .post-row.term-row { grid-template-columns: minmax(0, 1fr); }
-  .post-row-date { margin-bottom: 4px; }
-}
+/* 80 columns, a terminal's width: a full-width line of mono at this size
+   runs past 110 characters, too long to read comfortably. */
+.post-row-desc { margin: 0.2em 0 0; max-width: 80ch; font-size: var(--readout-line); color: var(--fg-2); }
+.post-list-empty { margin: 0; font-size: var(--readout-line); color: var(--fg-2); }
+/* Narrow phones: the indent costs 4 of ~40 columns, drop it (as the
+   History readout does). */
+@media (max-width: 560px) { .post-row-body { padding-left: 0; } }
 
 /* The article: a 720px reading column (about 75 characters a line at the
    body size), centered in the page container. */

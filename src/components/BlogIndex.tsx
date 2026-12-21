@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BLOG } from '../blog/strings';
 import {
   BLOG_PATH, CATEGORIES, POSTS, SEARCH_INDEX_URL,
-  categoryLabel, normalizeSearch, postPath,
+  avatarUrl, categoryLabel, normalizeSearch, postPath,
 } from '../blog/posts';
 
 /** The categories that have posts, in the admin's order. */
@@ -202,22 +202,40 @@ export function BlogIndex() {
                 <ol className="post-list" aria-label={BLOG.list}>
                   {/* Each row is an <article> whose title link stretches over
                       the whole row (.post-row-link::after): one tab stop and
-                      one accessible name per post, the description and meta
-                      stay plain text a screen reader reads after the title. */}
+                      one accessible name per post. The info line comes last
+                      in the source, so a screen reader jumping by heading
+                      lands on the title and reads the summary next; CSS
+                      shows it first, as the `ls -l` columns of the file. */}
                   {shown.map(p => (
                     <li key={p.slug}>
                       <article className="post-row term-row">
-                        <time className="post-row-date" dateTime={p.date}>{p.date}</time>
-                        <div className="post-row-main">
+                        <div className="post-row-body">
                           <h2 className="post-row-title">
                             <a className="post-row-link" href={postPath(p.slug)}>{p.title}</a>
                           </h2>
                           <p className="post-row-desc">{p.description}</p>
-                          <p className="post-row-meta">
-                            {categoryLabel(p.category)} · {BLOG.readingTime(p.readingMinutes)}
-                            {p.authors.length > 0 && <> · {p.authors.join(', ')}</>}
-                          </p>
                         </div>
+                        {/* The {' '} keep the columns apart in the text a
+                            screen reader reads; the flex layout ignores them. */}
+                        <p className="post-row-info">
+                          <time dateTime={p.date}>{p.date}</time>{' '}
+                          <span className="post-row-cat">{p.category}<span aria-hidden="true">/</span></span>{' '}
+                          <span>{BLOG.readingTime(p.readingMinutes)}</span>
+                          {/* Authors as their GitHub pictures. Not links: the
+                              whole row already opens the post, and the post
+                              page links each profile. The alt is the login,
+                              so a screen reader still hears who wrote it. */}
+                          {p.authors.length > 0 && (
+                            <>
+                              {' '}
+                              <span className="post-row-authors">
+                                {p.authors.map(login => (
+                                  <img key={login} src={avatarUrl(login)} alt={login} width={24} height={24} loading="lazy" decoding="async" />
+                                ))}
+                              </span>
+                            </>
+                          )}
+                        </p>
                       </article>
                     </li>
                   ))}
