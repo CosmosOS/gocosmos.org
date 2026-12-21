@@ -1016,16 +1016,17 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 /* A blank line between entries, as git prints between commits. */
 .post-list > li + li { margin-top: 0.75em; }
 .post-row.term-row { position: relative; display: flex; flex-direction: column; }
-/* Shown first, read last (see BlogIndex.tsx): `ls -l`-style columns that
-   wrap as whole columns on a phone rather than mid-word. */
+/* Shown first, read last (see BlogIndex.tsx): authors, category, date and
+   reading time, as on the post page (.post-info), in columns that wrap
+   whole on a phone rather than mid-word. */
 .post-row-info {
   order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch; margin: 0;
   font-size: var(--readout-line); color: var(--fg-3);
 }
-/* The authors' GitHub pictures, the last column. 1.5em: as tall as the
-   line's text box, so a picture doesn't make the line taller. Round, with
-   the same empty disc and hairline as the post page's author list
-   (.post-authors img) while the picture loads. */
+/* The authors' GitHub pictures, the first column as on the post page
+   (.post-info). 1.5em: as tall as the line's text box, so a picture
+   doesn't make the line taller. Round, with the same empty disc and
+   hairline as the post page's (.post-info-author img) while it loads. */
 .post-row-authors { display: inline-flex; gap: 0.4em; }
 .post-row-authors img {
   width: 1.5em; height: 1.5em; border-radius: 50%;
@@ -1074,24 +1075,42 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
    body size), centered in the page container. */
 .post { max-width: calc(720px + 64px); }
 @media (max-width: 768px) { .post { max-width: calc(720px + 48px); } }
-/* gap, not a space in the markup: a flex item drops its trailing space. */
+/* `← blog/`, on the info line's type (.post-info): 14px mono, the
+   directory in `ls` blue. gap, not a space in the markup: a flex item
+   drops its trailing space. */
 .post-back {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 20px;
-  font-family: var(--font-mono); font-size: 13px; color: var(--fg-2);
+  display: inline-flex; align-items: center; gap: 1ch; min-height: 44px; margin-bottom: 4px;
+  font-family: var(--font-mono); font-size: 14px; color: var(--fg-3);
 }
-@media (hover: hover) { .post-back:hover { color: var(--fg-1); } }
-.post-header { margin-bottom: 40px; }
-/* Same voice as the section eyebrows: mono caps over the title. */
-.post-kicker {
-  margin: 0 0 16px; font-family: var(--font-mono); font-size: var(--text-xs);
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3);
+.post-back-dir { color: #6CA4F8; font-weight: 700; }
+[data-theme='light'] .post-back-dir { color: var(--fg-1); }
+@media (hover: hover) {
+  .post-back:hover .post-back-dir { text-decoration: underline; text-underline-offset: 3px; }
 }
-/* The category leads to the list filtered to it. */
-.post-kicker a {
-  color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-color: var(--fg-3);
+.post-header { display: flex; flex-direction: column; margin-bottom: 40px; }
+/* The post's info line, shown first, read last (see BlogPost.tsx). The
+   list's row info (.post-row-info) at the page's mono size (.post-back):
+   no caps or tracking, the authors as picture + login on the left, then
+   the category in `ls` blue, the date and the reading time, columns 2ch
+   apart. Every column is 44px tall: the links need it as touch targets,
+   and the plain columns match, so a line that wraps on a phone (several
+   authors) keeps even rows. */
+.post-info {
+  order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch;
+  margin: 0 0 12px; font-family: var(--font-mono); font-size: 14px; color: var(--fg-3);
 }
-@media (hover: hover) { .post-kicker a:hover { color: var(--fg-1); text-decoration-color: currentColor; } }
+.post-info > *, .post-info-author { display: inline-flex; align-items: center; min-height: 44px; }
+.post-info-author { gap: 1ch; color: var(--fg-1); }
+/* 24px round, the empty disc and hairline showing while it loads. */
+.post-info-author img {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg-3); border: 1px solid var(--border-1);
+}
+.post-info-cat { color: #6CA4F8; font-weight: 700; }
+[data-theme='light'] .post-info-cat { color: var(--fg-1); }
+@media (hover: hover) {
+  .post-info a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 .post-title {
   margin: 0 0 18px; font-family: var(--font-sans); font-weight: 600;
   /* rem terms, like .hero-title, so text-only zoom scales the title too. */
@@ -1099,16 +1118,6 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
   line-height: 1.08; letter-spacing: -0.03em; color: var(--fg-1); text-wrap: balance;
 }
 .post-lede { margin: 0; font-size: 1.1875rem; line-height: 1.6; color: var(--fg-2); text-wrap: pretty; }
-.post-authors { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; margin: 20px 0 0; padding: 0; }
-.post-authors a {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
-  font-size: 14px; color: var(--fg-1);
-}
-.post-authors img {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: var(--bg-3); border: 1px solid var(--border-1);
-}
-@media (hover: hover) { .post-authors a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 .post-cover {
   width: 100%; height: auto; margin: 0 0 40px;
   border-radius: var(--radius-lg); border: 1px solid var(--border-1);

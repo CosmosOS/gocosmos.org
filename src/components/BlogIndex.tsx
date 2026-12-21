@@ -215,26 +215,29 @@ export function BlogIndex() {
                           </h2>
                           <p className="post-row-desc">{p.description}</p>
                         </div>
-                        {/* The {' '} keep the columns apart in the text a
+                        {/* The post page's info line (.post-info), same
+                            order: authors, category, date, reading time.
+                            The {' '} keep the columns apart in the text a
                             screen reader reads; the flex layout ignores them. */}
                         <p className="post-row-info">
-                          <time dateTime={p.date}>{p.date}</time>{' '}
-                          <span className="post-row-cat">{p.category}<span aria-hidden="true">/</span></span>{' '}
-                          <span>{BLOG.readingTime(p.readingMinutes)}</span>
-                          {/* Authors as their GitHub pictures. Not links: the
-                              whole row already opens the post, and the post
-                              page links each profile. The alt is the login,
-                              so a screen reader still hears who wrote it. */}
+                          {/* Authors as their GitHub pictures only. Not
+                              links: the whole row already opens the post,
+                              and the post page links each profile. The alt
+                              is the login, so a screen reader still hears
+                              who wrote it. */}
                           {p.authors.length > 0 && (
                             <>
-                              {' '}
                               <span className="post-row-authors">
                                 {p.authors.map(login => (
                                   <img key={login} src={avatarUrl(login)} alt={login} width={24} height={24} loading="lazy" decoding="async" />
                                 ))}
                               </span>
+                              {' '}
                             </>
                           )}
+                          <span className="post-row-cat">{p.category}<span aria-hidden="true">/</span></span>{' '}
+                          <time dateTime={p.date}>{p.date}</time>{' '}
+                          <span>{BLOG.readingTime(p.readingMinutes)}</span>
                         </p>
                       </article>
                     </li>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Post } from '../blog/posts';
-import { BLOG_PATH, avatarUrl, categoryLabel, categoryPath, formatDate } from '../blog/posts';
+import { BLOG_PATH, avatarUrl, categoryLabel, categoryPath } from '../blog/posts';
 import { BLOG } from '../blog/strings';
 import { Comments } from './Comments';
 
@@ -25,6 +25,17 @@ function useScrollableTabStops(ref: RefObject<HTMLElement>) {
   }, [ref]);
 }
 
+/** The way back to the list, written as the directory it is: `← blog/`,
+ *  in the `ls` blue of the info line's `announcements/` below it. The
+ *  link's name starts with the visible "blog" ("blog, all posts"), so a
+ *  voice command can say what it reads. */
+const BackLink = () => (
+  <a className="post-back" href={BLOG_PATH} aria-label={`blog, ${BLOG.back}`}>
+    <span aria-hidden="true">←</span>
+    <span className="post-back-dir">blog/</span>
+  </a>
+);
+
 /** /blog/<slug>/: one post and its comment thread. */
 export function BlogPost({ post }: { post: Post | null }) {
   const prose = useRef<HTMLDivElement>(null);
@@ -33,7 +44,7 @@ export function BlogPost({ post }: { post: Post | null }) {
     return (
       <section className="blog-page">
         <div className="container post">
-          <a className="post-back" href={BLOG_PATH}><span aria-hidden="true">←</span>{BLOG.back}</a>
+          <BackLink />
           <header className="post-header">
             <h1 className="post-title">{BLOG.notFound.title}</h1>
             <p className="post-lede">{BLOG.notFound.sub}</p>
@@ -45,29 +56,33 @@ export function BlogPost({ post }: { post: Post | null }) {
   return (
     <article className="blog-page">
       <div className="container post">
-        <a className="post-back" href={BLOG_PATH}><span aria-hidden="true">←</span>{BLOG.back}</a>
+        <BackLink />
         <header className="post-header">
-          <p className="post-kicker">
-            <a href={categoryPath(post.category)} aria-label={BLOG.categoryLink(categoryLabel(post.category))}>
-              {categoryLabel(post.category)}
-            </a>
-            {' · '}<time dateTime={post.date}>{formatDate(post.date)}</time> · {BLOG.readingTime(post.readingMinutes)}
-          </p>
           <h1 className="post-title">{post.title}</h1>
           <p className="post-lede">{post.description}</p>
-          {post.authors.length > 0 && (
-            <ul className="post-authors" aria-label={BLOG.authors}>
-              {post.authors.map(login => (
-                <li key={login}>
-                  <a href={`https://github.com/${encodeURIComponent(login)}`} aria-label={BLOG.authorProfile(login)}>
-                    {/* Decorative: the login next to it is the name. */}
-                    <img src={avatarUrl(login)} alt="" width={32} height={32} loading="lazy" decoding="async" />
-                    <span>{login}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          {/* One info line in the list's voice (.post-row-info): the
+              authors, then the category, date and reading time. Last in
+              the source, so the page's heading comes first to a screen
+              reader; CSS shows it above the title. The {' '} keep the
+              columns apart in the text read out. */}
+          <p className="post-info">
+            {post.authors.map(login => (
+              <span key={login}>
+                <a className="post-info-author" href={`https://github.com/${encodeURIComponent(login)}`} aria-label={BLOG.authorProfile(login)}>
+                  {/* Decorative: the login next to it is the name. */}
+                  <img src={avatarUrl(login)} alt="" width={24} height={24} decoding="async" />
+                  {login}
+                </a>{' '}
+              </span>
+            ))}
+            {/* The category leads to the list filtered to it, written as the
+                list's `ls blog/` prints it. */}
+            <a className="post-info-cat" href={categoryPath(post.category)} aria-label={BLOG.categoryLink(categoryLabel(post.category))}>
+              {post.category}<span aria-hidden="true">/</span>
+            </a>{' '}
+            <time dateTime={post.date}>{post.date}</time>{' '}
+            <span>{BLOG.readingTime(post.readingMinutes)}</span>
+          </p>
         </header>
         {post.cover && (
           <img className="post-cover" src={post.cover} alt={post.coverAlt} decoding="async" />

@@ -33,12 +33,6 @@ export const SEARCH_INDEX_URL = searchIndexUrl;
 export const normalizeSearch = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-/** "December 13, 2026". UTC both ways: the server and the browser must
- *  print the same day, or hydration mismatches west of Greenwich. */
-export function formatDate(date: string): string {
-  return new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
-}
-
 /** GitHub serves any account's avatar at this address, no API call. */
 export const avatarUrl = (login: string, size = 64) =>
   `https://github.com/${encodeURIComponent(login)}.png?size=${size}`;
