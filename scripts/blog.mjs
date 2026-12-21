@@ -19,6 +19,7 @@ export const SITE = 'https://gocosmos.org';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const CONTENT_DIR = resolve(ROOT, 'content/blog');
 const ADMIN_CONFIG = resolve(ROOT, 'public/admin/config.yml');
+const PUBLIC_DIR = resolve(ROOT, 'public');
 
 const VIRTUAL_ID = 'virtual:blog';
 const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID;
@@ -77,6 +78,16 @@ const LANG_NAMES = {
   tsx: 'TSX', html: 'HTML', css: 'CSS', markdown: 'Markdown', python: 'Python',
 };
 
+/** An image drawn once per theme (a chart, a diagram) is two files, x-dark
+ *  and x-light. A post names the dark one; this gives the light one's path
+ *  when that file sits beside it in public/, null for any other image. */
+function lightTwin(href) {
+  const match = /^(\/[^?#]*)-dark(\.[a-z0-9]+)$/i.exec(href);
+  if (!match) return null;
+  const light = `${match[1]}-light${match[2]}`;
+  return existsSync(join(PUBLIC_DIR, light)) ? light : null;
+}
+
 /** `slug` only names the post in build errors. */
 function markdownToHtml(markdown, highlighter, slug) {
   const fail = msg => { throw new Error(`blog: content/blog/${slug}.md: ${msg}`); };
@@ -108,9 +119,16 @@ function markdownToHtml(markdown, highlighter, slug) {
       // Lazy images (posts can be long), and a titled image becomes a figure
       // whose caption is the title: ![alt](src "caption"). No alt text fails
       // the build: a screenshot often carries the point of a paragraph.
+      // An image with a light twin (lightTwin above) is written twice, and
+      // styles.css gives a box to the one of the current theme only: the
+      // other is lazy too, so it is fetched when the theme changes, not
+      // before.
       image({ href, title, text }) {
         if (!text.trim()) fail(`image ${href} needs a description (the alt text)`);
-        const img = `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}" loading="lazy" decoding="async">`;
+        const tag = (src, theme) =>
+          `<img${theme ? ` class="img-${theme}"` : ''} src="${escapeHtml(src)}" alt="${escapeHtml(text)}" loading="lazy" decoding="async">`;
+        const light = lightTwin(href);
+        const img = light ? tag(href, 'dark') + tag(light, 'light') : tag(href);
         return title ? `<figure>${img}<figcaption>${escapeHtml(title)}</figcaption></figure>` : img;
       },
       // An image alone on its line stands on its own as a centred figure,
@@ -120,7 +138,7 @@ function markdownToHtml(markdown, highlighter, slug) {
       paragraph({ tokens }) {
         const inner = this.parser.parseInline(tokens);
         if (/^<figure>[\s\S]*<\/figure>$/.test(inner)) return `${inner}\n`;
-        if (/^<img [^>]*>$/.test(inner.trim())) return `<figure>${inner.trim()}</figure>\n`;
+        if (/^(?:<img [^>]*>)+$/.test(inner.trim())) return `<figure>${inner.trim()}</figure>\n`;
         return `<p>${inner}</p>\n`;
       },
     },
@@ -268,6 +286,9 @@ const cdata = s => `<![CDATA[${s.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
 // Feed readers show the HTML outside the site: root-relative links and
 // images must become absolute.
 const absolutize = html => html.replace(/(\s(?:src|href)=")\/(?!\/)/g, `$1${SITE}/`);
+// A feed reader has no theme to follow and none of the site's CSS: it gets
+// the image the post names, not its light twin as well.
+const dropLightTwins = html => html.replace(/<img class="img-light"[^>]*>/g, '');
 const rfc822 = date => new Date(`${date}T00:00:00Z`).toUTCString();
 
 export async function renderFeed() {
@@ -283,7 +304,7 @@ export async function renderFeed() {
       <pubDate>${rfc822(p.date)}</pubDate>
 ${p.authors.map(a => `      <dc:creator>${escapeHtml(a)}</dc:creator>\n`).join('')}      <category>${escapeHtml(label(p.category))}</category>
       <description>${escapeHtml(p.description)}</description>
-      <content:encoded>${cdata(absolutize(p.html))}</content:encoded>
+      <content:encoded>${cdata(absolutize(dropLightTwins(p.html)))}</content:encoded>
     </item>`).join('\n');
   // lastBuildDate is the newest post's date, not the clock: an unchanged
   // blog then produces a byte-identical feed on every deploy.

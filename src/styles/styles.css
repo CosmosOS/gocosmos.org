@@ -1173,6 +1173,12 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 .prose hr { border: 0; border-top: 1px solid var(--border-1); margin: 2.5em 0; }
 .prose img { height: auto; border-radius: var(--radius-md); }
 .prose figure img { margin: 0 auto; }
+/* An image drawn once per theme (scripts/blog.mjs writes both when a post's
+   x-dark image has an x-light twin): only the current theme's one takes a
+   box. :not() rather than [data-theme='dark'], so a page with no theme set
+   shows the dark one, the site's default. */
+:root:not([data-theme='light']) .prose .img-light,
+[data-theme='light'] .prose .img-dark { display: none; }
 .prose figcaption { margin-top: 10px; font-size: 0.875rem; line-height: 1.5; color: var(--fg-3); text-align: center; }
 /* Inline code: the design system's .cs-code-inline. */
 .prose :not(pre) > code {

@@ -81,6 +81,11 @@ that isn't in the list, an image without a description (alt text), or a
 cover without `cover_alt` fails the build with the file name, rather than
 deploying a broken page.
 
+An image drawn once per theme (a chart, a diagram) is two files,
+`chart-dark.webp` and `chart-light.webp`. Name the dark one in the post: the
+page shows the one that matches the reader's theme, and the feed gets the
+dark one.
+
 Every post has one category. The list lives in one place, the `category`
 field's `options` in `public/admin/config.yml`: the admin offers them, and
 the build reads them for the filter on `/blog/` and checks each post against
