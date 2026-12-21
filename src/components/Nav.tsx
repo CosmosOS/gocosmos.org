@@ -4,6 +4,7 @@ import { useTheme } from '../hooks/useTheme';
 import { useMotionToggle } from '../hooks/useMotion';
 import { LOCALES, useI18n } from '../i18n';
 import type { Route } from '../routes';
+import { BLOG_PATH } from '../blog/posts';
 import { BLOG } from '../blog/strings';
 import { VortexLabel } from './VortexLabel';
 
@@ -52,9 +53,17 @@ export function Nav({ route }: { route: Route }) {
           <a href={`${home}#features`}>{t.nav.features}</a>
           <a href={`${home}#projects`}>{t.nav.projects}</a>
           <a href={`${home}#timeline`}>{t.nav.history}</a>
-          {/* No Blog link up here until posts can be published from the
-              admin: the footer's is the only way in for now. t.nav.blog
-              stays in the locale files for when it comes back. */}
+          {/* The blog is in English: hreflang says so from /fr/ and /zh/.
+              aria-current: "page" on the list itself, "true" (inside the
+              blog) on a post. */}
+          <a
+            href={BLOG_PATH}
+            hrefLang={locale === 'en' ? undefined : 'en'}
+            aria-current={route.page === 'blog' ? 'page' : route.page === 'post' ? 'true' : undefined}
+          >
+            {t.nav.blog}
+            {t.nav.blogInEnglish && <span className="sr-only">{t.nav.blogInEnglish}</span>}
+          </a>
         </nav>
         <div className="nav-actions">
           {/* Plain links to the other prerendered pages: each language is its
@@ -99,7 +108,7 @@ export function Nav({ route }: { route: Route }) {
             <span className="icon-sun">{ICONS.sun}</span>
             <span className="icon-moon">{ICONS.moon}</span>
           </button>
-          {/* aria-label keeps the name when ≤880px CSS hides the text span. */}
+          {/* aria-label keeps the name when ≤980px CSS hides the text span. */}
           <a className="btn btn-secondary glass" href="https://github.com/CosmosOS/Cosmos/tree/gen3" target="_blank" rel="noreferrer" aria-label={t.nav.github}>
             {ICONS.github}<span>{t.nav.github}</span>
           </a>

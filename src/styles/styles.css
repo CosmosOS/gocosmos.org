@@ -354,6 +354,10 @@ html:not([data-motion='off']) .motion-toggle .icon-play { display: none; }
   color: var(--fg-2); font-size: 14px; transition: color var(--dur-fast);
   padding: 12px 6px; margin: -12px -6px;
 }
+/* "Blog" while reading it (aria-current set in Nav.tsx). Weight as well as
+   ink, like the language switch: --fg-1 against --fg-2 alone is 2.4:1, too
+   faint a difference to be the only cue. */
+.nav-links a[aria-current] { color: var(--fg-1); font-weight: 600; }
 .nav-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; height: 100%; }
 /* Language switcher: three inline links (EN · FR · 中文) in the mono stack,
    the current page's one in the primary ink. Same 44px padded hit areas as
@@ -424,6 +428,17 @@ html.js .nav-cta:not(.is-visible) {
 @media (hover: hover) {
   .nav-links a:hover { color: var(--fg-1); }
   .nav-actions .btn-primary:hover { transform: none; }
+}
+
+/* 881 to 980px: four links, the switcher, the toggles, GitHub and the CTA
+   are more than the pill holds (in French at 881px the CTA is cut to 91 of
+   its 133px and 中文 wraps). The pill takes the narrow side padding of the
+   block below, GitHub gives up its label as it does there (its aria-label
+   keeps the name), and the links sit closer. */
+@media (max-width: 980px) {
+  .nav { padding: 0 16px; }
+  .nav-links { gap: 16px; }
+  .nav-actions .btn-secondary > span { display: none; }
 }
 
 @media (max-width: 880px) {

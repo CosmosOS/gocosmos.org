@@ -20,8 +20,8 @@ export function Footer({ route }: { route: Route }) {
             <a href={`${home}#features`}>{t.footer.features}</a>
             <a href={`${home}#projects`}>{t.footer.projects}</a>
             <a href={`${home}#timeline`}>{t.footer.history}</a>
-            {/* The blog's only link for now: the top bar has none yet (see
-                Nav.tsx). */}
+            {/* The nav hides its links under 880px: this is the blog's link
+                on phones. */}
             <a href={BLOG_PATH} hrefLang={locale === 'en' ? undefined : 'en'}>
               {t.footer.blog}
               {t.nav.blogInEnglish && <span className="sr-only">{t.nav.blogInEnglish}</span>}
