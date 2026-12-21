@@ -87,8 +87,9 @@ the build reads them for the filter on `/blog/` and checks each post against
 them. A category's `value` shows in URLs (`/blog/?category=devlogs`), so
 rename a category by changing its `label` only.
 
-`/blog/` has a search box and a filter by category, both kept in the
-address (`/blog/?q=gc&category=releases`), so a filtered list can be linked.
+`/blog/` has a search and a filter by category (several can be on: a post
+shows if it is in any of them), both kept in the address
+(`/blog/?q=gc&category=releases,devlogs`), so a filtered list can be linked.
 The search looks at titles, summaries, categories and authors in the page,
 and at the posts' text in `/blog/search.json`, built with the site and
 fetched the first time someone searches.

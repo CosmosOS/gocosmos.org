@@ -931,73 +931,84 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 }
 @media (hover: hover) { .blog-rss:hover { color: var(--fg-1); } }
 
-/* Search and category filter, between the header and the listing: the
-   site's only form controls, in the mono voice of the readout below. */
-/* Inset like the readout's text (.term-block's 10px), so the field, the
-   prompt and the post dates share one left edge. */
-/* minmax(0, 1fr): a grid track never shrinks below an input's intrinsic
-   width otherwise, and the field overflowed a 320px screen. */
-.blog-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 0 36px; padding: 0 10px; }
-/* The box is the field (the input inside is bare), so it carries the focus
-   ring, the same one as every other control. Its border is --fg-3 (7.35:1
-   dark, 7.8:1 light): a hairline would leave nothing to show where to
-   type. */
-.blog-search {
-  display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 0 16px;
-  background: var(--bg-1); border: 1px solid var(--fg-3); border-radius: var(--radius-md);
-  font-family: var(--font-mono); font-size: 14px;
+/* Search and categories live inside the readout, as a terminal session
+   (BlogIndex.tsx): `ls blog/` prints the categories as directories, and
+   the listing's own command, `ls -t blog/ | grep -i "…"`, takes the search
+   as its argument. No boxes or pills: everything is terminal text, like
+   the landing page's readouts. */
+.blog-ls.term-cmd { margin-bottom: 6px; }
+/* The output of `ls blog/`. Directories wear `ls --color`'s bold blue, the
+   prompt's path ink (slate on the light page, like .term-path). The
+   buttons' padding is pulled back into the gutter, so the first name lines
+   up under the prompt. */
+.blog-dirs { display: flex; flex-wrap: wrap; gap: 4px 1.5ch; margin: 0 -6px 14px; }
+/* The button is the hit area (44px tall on touch, like the readout rows);
+   the name inside carries the look, so the selection block stays one line
+   tall at every target size. */
+.blog-dir {
+  display: inline-flex; align-items: center; min-height: 28px; margin: 0; padding: 0;
+  border: 0; border-radius: 3px; background: none;
+  font: inherit; font-weight: 700; color: #6CA4F8; cursor: pointer;
 }
-.blog-search:focus-within { outline: 2px solid var(--halo, #F2EBDA); outline-offset: 2px; }
-.blog-search-label { flex-shrink: 0; color: var(--fg-2); cursor: text; }
-.blog-search input {
-  flex: 1; min-width: 0; height: 46px; margin: 0; padding: 0;
-  background: none; border: 0; color: var(--fg-1); font: inherit;
+@media (hover: none) { .blog-dir { min-height: 44px; } }
+.blog-dir-name {
+  padding: 1px 6px; border-radius: 3px;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
-.blog-search input:focus-visible { outline: none; }
-.blog-search input::placeholder { color: var(--fg-3); opacity: 1; }
-/* Chromium's clear button is a blue glyph of its own; the same cross in the
-   page's ink instead. (Firefox draws none: Escape clears the field.) */
-.blog-search input::-webkit-search-cancel-button {
-  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer;
-  background: var(--fg-2);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.blog-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.blog-cats-label {
-  margin-right: 6px; font-family: var(--font-mono); font-size: 11px;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3);
-}
-/* Toggle buttons. Their text names them, so the outline is decoration; the
-   pressed one is filled with the text ink, a state no hover tint can be
-   mistaken for. */
-.blog-cat {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
-  background: none; border: 1px solid var(--border-2); border-radius: var(--radius-pill);
-  font-family: var(--font-mono); font-size: 13px; color: var(--fg-2); cursor: pointer;
-  transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
-}
-.blog-cat-count { color: var(--fg-3); }
-.blog-cat[aria-pressed='true'] { background: var(--fg-1); border-color: var(--fg-1); color: var(--bg-0); }
-.blog-cat[aria-pressed='true'] .blog-cat-count { color: inherit; }
+[data-theme='light'] .blog-dir { color: var(--fg-1); }
+/* The selected directory in reverse video, a terminal's own selection
+   (fzf, mc): a filled block reads as "on" without relying on color.
+   #0A0A0F on #6CA4F8 is 7.81:1. */
+.blog-dir[aria-pressed='true'] .blog-dir-name { background: #6CA4F8; color: var(--bg-0); }
+[data-theme='light'] .blog-dir[aria-pressed='true'] .blog-dir-name { background: var(--fg-1); color: var(--bg-0); }
 @media (hover: hover) {
-  .blog-cat:not([aria-pressed='true']):hover { color: var(--fg-1); border-color: var(--border-3); }
+  .blog-dir:not([aria-pressed='true']):hover .blog-dir-name { text-decoration: underline; text-underline-offset: 4px; }
 }
+
+/* The search is typed into the command line, between grep's quotes. */
+.blog-grep.term-cmd { cursor: text; overflow-wrap: anywhere; }
+/* The field sizes to its text: the hidden ::after copy of the value (or
+   the placeholder) and the input share one grid cell. overflow: hidden
+   lets that cell shrink, so a long query scrolls inside the field instead
+   of widening the page. A dotted underline marks where to type; focus
+   turns it into a solid 2px line in the focus ring's ink. */
+.blog-query {
+  display: inline-grid; max-width: 100%; vertical-align: bottom;
+  box-shadow: inset 0 -1px 0 var(--fg-3);
+}
+.blog-query::after {
+  content: attr(data-value); grid-area: 1 / 1; visibility: hidden;
+  white-space: pre; overflow: hidden; padding-right: 2px; /* room for the caret */
+}
+.blog-query:focus-within { box-shadow: inset 0 -2px 0 var(--halo, #F2EBDA); }
+.blog-query input {
+  grid-area: 1 / 1; width: 100%; min-width: 1ch; margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0; color: var(--fg-1);
+  font: inherit; line-height: inherit; caret-color: var(--halo, #F2EBDA);
+  -webkit-appearance: none; appearance: none;
+}
+.blog-query input:focus-visible { outline: none; }
+.blog-query input::placeholder { color: var(--fg-3); opacity: 1; }
+/* Chromium draws a clear button of its own in search fields; Escape and
+   the footer's "clear filters" do that job here. */
+.blog-query input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+/* The listing's footer: the count and the way back, in the projects
+   footer's voice (.proj-foot). One line of text that wraps like text, so
+   a long query never leaves the "·" at the start of a line of its own. */
+.post-list-status { display: inline; margin: 0; overflow-wrap: anywhere; }
+.blog-clear {
+  display: inline-block; min-height: 24px; margin: 0; padding: 0; background: none; border: 0; cursor: pointer;
+  font: inherit; color: var(--fg-1);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fg-3);
+}
+@media (hover: hover) { .blog-clear:hover { text-decoration-color: currentColor; } }
 
 /* The listing: one .term-row per post (the shared tint on hover and on
    keyboard focus), roomier than the landing readouts since each row holds
    a sentence. Date and meta stay terminal mono in the block's em scale;
    title and description switch to the sans stack at fixed rem sizes, as
    they are prose to read, not output to scan. */
-/* What the filters left: "3 posts", "No posts match …", in the size of a
-   row's meta line, with the way back to the full list beside it. */
-.post-list-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin: -6px 0 10px; }
-.post-list-status { margin: 0; font-size: max(11px, 0.72em); color: var(--fg-3); overflow-wrap: anywhere; }
-.blog-clear {
-  min-height: 32px; margin: 0; padding: 0; background: none; border: 0; cursor: pointer;
-  font-family: inherit; font-size: max(11px, 0.72em); color: var(--fg-2);
-  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fg-3);
-}
-@media (hover: hover) { .blog-clear:hover { color: var(--fg-1); } }
 .post-list { list-style: none; margin: 0; padding: 0; }
 .post-list > li + li { margin-top: 4px; }
 .post-row.term-row {

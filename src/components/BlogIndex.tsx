@@ -5,10 +5,8 @@ import {
   categoryLabel, normalizeSearch, postPath,
 } from '../blog/posts';
 
-/** The categories that have posts, in the admin's order, with their count. */
-const USED_CATEGORIES = CATEGORIES
-  .map(c => ({ ...c, count: POSTS.filter(p => p.category === c.value).length }))
-  .filter(c => c.count > 0);
+/** The categories that have posts, in the admin's order. */
+const USED_CATEGORIES = CATEGORIES.filter(c => POSTS.some(p => p.category === c.value));
 
 /** Title, summary, category and authors: searchable from the first keystroke.
  *  The bodies come later, from /blog/search.json (loadBodies). */
@@ -18,8 +16,8 @@ const META_TEXT: Record<string, string> = Object.fromEntries(
 
 type Bodies = Record<string, string>;
 let bodiesRequest: Promise<Bodies> | null = null;
-/** Fetched once, the first time the search box is used. A failed request
- *  leaves the search on titles and summaries rather than breaking it. */
+/** Fetched once, the first time the search is used. A failed request leaves
+ *  the search on titles and summaries rather than breaking it. */
 function loadBodies(): Promise<Bodies> {
   bodiesRequest ??= fetch(SEARCH_INDEX_URL)
     .then(r => (r.ok ? (r.json() as Promise<Bodies>) : {}))
@@ -27,23 +25,27 @@ function loadBodies(): Promise<Bodies> {
   return bodiesRequest;
 }
 
-/** ?q= and ?category= of the current address (an unknown category is
- *  ignored). They make a filtered list linkable, and keep it when the
+/** ?q= and ?category= of the current address. ?category= takes several
+ *  values, comma-separated (?category=releases,devlogs); unknown ones are
+ *  dropped, and the result follows the admin's order whatever the
+ *  address's. The filters make a list linkable, and keep it when the
  *  visitor opens a post and comes back. */
 function readFilters() {
   const params = new URLSearchParams(window.location.search);
-  const category = params.get('category');
+  const wanted = (params.get('category') ?? '').split(',');
   return {
     query: params.get('q') ?? '',
-    category: USED_CATEGORIES.some(c => c.value === category) ? category : null,
+    categories: USED_CATEGORIES.map(c => c.value).filter(v => wanted.includes(v)),
   };
 }
 
-function writeFilters(query: string, category: string | null) {
+function writeFilters(query: string, categories: string[]) {
   const params = new URLSearchParams();
   if (query.trim()) params.set('q', query.trim());
-  if (category) params.set('category', category);
-  const search = params.toString();
+  if (categories.length) params.set('category', categories.join(','));
+  // URLSearchParams escapes the commas; the values are lowercase slugs, so
+  // the readable form is safe.
+  const search = params.toString().replace(/%2C/g, ',');
   // replaceState: typing a word is not a page to go back to.
   window.history.replaceState(window.history.state, '', `${BLOG_PATH}${search ? `?${search}` : ''}${window.location.hash}`);
 }
@@ -58,14 +60,25 @@ function useSettled<T>(value: T, ms: number): T {
   return settled;
 }
 
-/** A query as a shell argument, for the decorative command line. */
-const shellQuote = (s: string) => `"${s.replace(/["\\$`]/g, '\\$&')}"`;
+const Prompt = () => (
+  <><span className="term-user">cosmos@gen3</span>:<span className="term-path">~</span>$ </>
+);
 
-/** /blog/: every post, newest first, as an `ls -t` readout, with a search
- *  box and a category filter above it. */
+/** The directories a listing reads, in shell syntax: blog/,
+ *  blog/devlogs/, or blog/{releases,devlogs}/ for several. */
+const lsPath = (categories: string[]) =>
+  categories.length === 0 ? 'blog/'
+    : categories.length === 1 ? `blog/${categories[0]}/`
+      : `blog/{${categories.join(',')}}/`;
+
+/** /blog/: every post, newest first, as a terminal session. `ls blog/`
+ *  lists the categories as directories (each one a toggle; several can be
+ *  on, and a post shows if it is in any of them), and the listing's own
+ *  command takes the search as its grep argument: the visitor types into
+ *  the command line. */
 export function BlogIndex() {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
+  const [categories, setCategories] = useState<string[]>([]);
   const [bodies, setBodies] = useState<Bodies | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const urlRead = useRef(false);
@@ -73,21 +86,25 @@ export function BlogIndex() {
   // Declared before the reader below: on mount it must skip, or it would
   // strip the address's filters before they are read.
   useEffect(() => {
-    if (urlRead.current) writeFilters(query, category);
-  }, [query, category]);
+    if (urlRead.current) writeFilters(query, categories);
+  }, [query, categories]);
   // The prerendered list is unfiltered and hydration has to match it, so the
   // address's filters apply only once the page is live.
   useEffect(() => {
     const filters = readFilters();
     setQuery(filters.query);
-    setCategory(filters.category);
+    setCategories(filters.categories);
     urlRead.current = true;
   }, []);
+
+  /** Turns one directory on or off, keeping the admin's order. */
+  const toggle = (value: string) => setCategories(on =>
+    USED_CATEGORIES.map(c => c.value).filter(v => (v === value ? !on.includes(v) : on.includes(v))));
 
   const wantBodies = () => {
     if (!bodies) void loadBodies().then(setBodies);
   };
-  // A query that arrives in the address never focuses the box.
+  // A query that arrives in the address never focuses the field.
   useEffect(() => {
     if (query.trim()) wantBodies();
   }, [query]);
@@ -96,24 +113,19 @@ export function BlogIndex() {
   // category or authors, or in the body.
   const words = useMemo(() => normalizeSearch(query).split(' ').filter(Boolean), [query]);
   const shown = POSTS.filter(p =>
-    (!category || p.category === category)
+    (categories.length === 0 || categories.includes(p.category))
     && words.every(w => META_TEXT[p.slug].includes(w) || (bodies?.[p.slug] ?? '').includes(w)));
 
-  const filtered = category !== null || words.length > 0;
+  const filtered = categories.length > 0 || words.length > 0;
   // Settled, because a screen reader reads this line out after each change
   // (role="status"), and one announcement per keystroke drowns the typing.
-  const status = useSettled(BLOG.search.status(shown.length, category && categoryLabel(category), query.trim()), 400);
+  const status = useSettled(BLOG.search.status(shown.length, categories.map(categoryLabel), query.trim()), 400);
 
   const clear = () => {
     setQuery('');
-    setCategory(null);
+    setCategories([]);
     input.current?.focus();
   };
-
-  // The command line follows the filters: `ls -t blog/releases/`, or
-  // `grep -ril "gc" blog/` while searching.
-  const dir = category ? `blog/${category}/` : 'blog/';
-  const command = query.trim() ? `grep -ril ${shellQuote(query.trim())} ${dir}` : `ls -t ${dir}`;
 
   return (
     <section className="blog-page">
@@ -124,64 +136,67 @@ export function BlogIndex() {
           <p className="section-sub">{BLOG.sub}</p>
           <a className="blog-rss" href="/blog/feed.xml" type="application/rss+xml">{BLOG.rss}</a>
         </header>
-        {POSTS.length > 0 && (
-          // Filters apply as they change: there is nothing to submit.
-          <form className="blog-tools" role="search" aria-label={BLOG.search.region} onSubmit={e => e.preventDefault()}>
-            <div className="blog-search">
-              <label className="blog-search-label" htmlFor="blog-search">{BLOG.search.label}</label>
-              <input
-                ref={input}
-                id="blog-search"
-                type="search"
-                value={query}
-                placeholder={BLOG.search.placeholder}
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="search"
-                onFocus={wantBodies}
-                onChange={e => setQuery(e.target.value)}
-                onKeyDown={e => {
-                  // Firefox has no clear button in a search field: Escape
-                  // empties it everywhere.
-                  if (e.key === 'Escape' && query) {
-                    e.preventDefault();
-                    setQuery('');
-                  }
-                }}
-              />
-            </div>
-            {/* Toggle buttons (aria-pressed), one per category with posts:
-                a second press on the current one goes back to All. */}
-            <div className="blog-cats" role="group" aria-labelledby="blog-cats-label">
-              <span className="blog-cats-label" id="blog-cats-label">{BLOG.search.categories}</span>
-              <button type="button" className="blog-cat" aria-pressed={category === null} onClick={() => setCategory(null)}>
-                {BLOG.search.all}<span className="blog-cat-count">{POSTS.length}</span>
-              </button>
-              {USED_CATEGORIES.map(c => (
-                <button
-                  key={c.value}
-                  type="button"
-                  className="blog-cat"
-                  aria-pressed={category === c.value}
-                  onClick={() => setCategory(category === c.value ? null : c.value)}
-                >
-                  {c.label}<span className="blog-cat-count">{c.count}</span>
-                </button>
-              ))}
-            </div>
-          </form>
-        )}
         <div className="term-block">
-          <div className="term-cmd" aria-hidden="true">
-            <span className="term-user">cosmos@gen3</span>:<span className="term-path">~</span>$ {command}
-          </div>
           {POSTS.length === 0 ? (
-            <p className="post-list-empty">{BLOG.empty}</p>
-          ) : (
             <>
-              <div className="post-list-bar">
-                <p className="post-list-status" role="status">{status}</p>
-                {filtered && <button type="button" className="blog-clear" onClick={clear}>{BLOG.search.clear}</button>}
+              <div className="term-cmd" aria-hidden="true"><Prompt />ls -t blog/</div>
+              <p className="post-list-empty">{BLOG.empty}</p>
+            </>
+          ) : (
+            // Filters apply as they change: there is nothing to submit.
+            <form className="blog-session" role="search" aria-label={BLOG.search.region} onSubmit={e => e.preventDefault()}>
+              <div className="term-cmd blog-ls" aria-hidden="true"><Prompt />ls blog/</div>
+              {/* The output of `ls blog/`: one toggle button (aria-pressed)
+                  per category with posts. Any number can be on; none on
+                  lists everything. */}
+              <div className="blog-dirs" role="group" aria-label={BLOG.search.categories}>
+                {USED_CATEGORIES.map(c => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    className="blog-dir"
+                    aria-pressed={categories.includes(c.value)}
+                    onClick={() => toggle(c.value)}
+                  >
+                    <span className="blog-dir-name">{c.value}<span aria-hidden="true">/</span></span>
+                  </button>
+                ))}
+              </div>
+              {/* The listing's command, with the search typed into it. A
+                  click anywhere on the line puts the caret in the field. */}
+              <div className="term-cmd blog-grep" onClick={() => input.current?.focus()}>
+                <span aria-hidden="true">
+                  <Prompt />ls -t {lsPath(categories)} | grep -i "
+                </span>
+                <label className="sr-only" htmlFor="blog-search">{BLOG.search.label}</label>
+                {/* The field grows with its text: a hidden copy of the text
+                    (data-value) sizes the grid cell the input fills. */}
+                <span className="blog-query" data-value={query || BLOG.search.placeholder}>
+                  <input
+                    ref={input}
+                    id="blog-search"
+                    type="search"
+                    // size 1: an input's default width (20 characters) would
+                    // otherwise set the cell's width instead of its text.
+                    size={1}
+                    value={query}
+                    placeholder={BLOG.search.placeholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    enterKeyHint="search"
+                    onFocus={wantBodies}
+                    onChange={e => setQuery(e.target.value)}
+                    onKeyDown={e => {
+                      // Escape empties the field, as Chromium's search
+                      // fields do (Firefox's don't).
+                      if (e.key === 'Escape' && query) {
+                        e.preventDefault();
+                        setQuery('');
+                      }
+                    }}
+                  />
+                </span>
+                <span aria-hidden="true">"</span>
               </div>
               {shown.length > 0 && (
                 <ol className="post-list" aria-label={BLOG.list}>
@@ -208,7 +223,17 @@ export function BlogIndex() {
                   ))}
                 </ol>
               )}
-            </>
+              {/* The listing's footer, like the projects' "12 repos · …". */}
+              <div className="proj-foot post-list-foot">
+                <p className="post-list-status" role="status">{status}</p>
+                {filtered && (
+                  <>
+                    {' '}<span aria-hidden="true">·</span>{' '}
+                    <button type="button" className="blog-clear" onClick={clear}>{BLOG.search.clear}</button>
+                  </>
+                )}
+              </div>
+            </form>
           )}
         </div>
       </div>

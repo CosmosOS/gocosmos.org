@@ -22,23 +22,26 @@ export const BLOG = {
    *  the landing pages, since the blog has no translation. */
   langNote: 'The blog is in English only. These links open the home page in each language.',
   search: {
-    /** Name of the search landmark (the form around the field and the
-     *  category buttons). */
+    /** Name of the search landmark (the category buttons and the field). */
     region: 'Search the blog',
-    label: 'Search',
-    /** Short: it has to fit a 320px screen beside the label. */
-    placeholder: 'kernel, ARM64, GC',
-    categories: 'Category',
-    all: 'All',
-    clear: 'Clear filters',
-    /** The line above the list, read out after each change: "3 posts",
-     *  "1 post in Releases matches “GC”", "No posts match “GC”." */
-    status: (count: number, category: string | null, query: string) => {
-      const where = category ? ` in ${category}` : '';
+    /** The field's name; on screen it sits in the command line. */
+    label: 'Search posts',
+    /** Shown between grep's quotes while the field is empty. Short: it has
+     *  to fit a 320px screen. */
+    placeholder: 'type to search',
+    /** Name of the category buttons (the output of `ls blog/`). */
+    categories: 'Categories',
+    clear: 'clear filters',
+    /** The listing's footer, read out after each change: "3 posts",
+     *  "1 post in Releases matches “GC”", "2 posts in Releases or Devlogs",
+     *  "0 posts match “GC”". `categories` are the selected labels. */
+    status: (count: number, categories: string[], query: string) => {
+      const or = categories.length > 1
+        ? `${categories.slice(0, -1).join(', ')} or ${categories[categories.length - 1]}`
+        : categories[0];
+      const where = or ? ` in ${or}` : '';
       const what = query ? ` ${count === 1 ? 'matches' : 'match'} “${query}”` : '';
-      return count === 0
-        ? `No posts${where}${what}.`
-        : `${count} ${count === 1 ? 'post' : 'posts'}${where}${what}`;
+      return `${count} ${count === 1 ? 'post' : 'posts'}${where}${what}`;
     },
   },
   back: 'All posts',
