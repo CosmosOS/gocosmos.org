@@ -23,11 +23,12 @@ export function Nav({ route }: { route: Route }) {
   // The page's only "Get started": the hero deliberately has none, so the
   // button slides into the nav once the visitor scrolls past the hero CTA
   // row. False on the server too: every visit starts at the top of the page
-  // with that row on screen. The blog has no hero, so it is there from the
-  // start (same value on both sides, no slide-in on load).
-  const [ctaShown, setCtaShown] = useState(!onHome);
+  // with that row on screen. The blog pages have no "Get started" at all: a
+  // reader is there for the posts, and the logo leads back to the landing.
+  const [ctaShown, setCtaShown] = useState(false);
 
   useEffect(() => {
+    if (!onHome) return undefined;
     const heroCtas = document.querySelector('.hero-ctas');
     if (!heroCtas) {
       setCtaShown(true);
@@ -41,7 +42,7 @@ export function Nav({ route }: { route: Route }) {
     );
     io.observe(heroCtas);
     return () => io.disconnect();
-  }, []);
+  }, [onHome]);
 
   return (
     <header className="nav">
@@ -112,19 +113,21 @@ export function Nav({ route }: { route: Route }) {
           <a className="btn btn-secondary glass" href="https://github.com/CosmosOS/Cosmos/tree/gen3" target="_blank" rel="noreferrer" aria-label={t.nav.github}>
             {ICONS.github}<span>{t.nav.github}</span>
           </a>
-          <div className={`nav-cta${ctaShown ? ' is-visible' : ''}`}>
-            <div className="nav-cta-inner">
-              <a
-                className="btn btn-primary"
-                href="https://cosmosos.github.io/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={t.nav.getStartedLabel}
-              >
-                <VortexLabel text={t.nav.getStarted} />
-              </a>
+          {onHome && (
+            <div className={`nav-cta${ctaShown ? ' is-visible' : ''}`}>
+              <div className="nav-cta-inner">
+                <a
+                  className="btn btn-primary"
+                  href="https://cosmosos.github.io/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t.nav.getStartedLabel}
+                >
+                  <VortexLabel text={t.nav.getStarted} />
+                </a>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </header>
