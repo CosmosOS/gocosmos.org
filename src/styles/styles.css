@@ -638,6 +638,13 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
   .section { padding: 64px 0; }
   .section-head { margin-bottom: 40px; }
 }
+/* An anchor jump (Features, Projects, History in the nav) puts a section's
+   heading where the blog's sits on /blog/: the eyebrow 130px from the top
+   of the viewport, 98px on phones. The section's own top padding (96px,
+   64px on phones) holds its heading that far below its top edge, so the
+   edge stops 34px from the top at every width. scroll-margin adds to the
+   84px scroll-padding on html: 34 - 84 = -50. */
+#features, #projects, #timeline, #contributors { scroll-margin-top: -50px; }
 
 /* Accent helper — the glass pill in the hero title */
 .hero-accent {
@@ -1254,7 +1261,8 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 :focus-visible { outline: 2px solid var(--halo, #F2EBDA); outline-offset: 2px; }
 [data-theme='light'] :focus-visible { outline-color: var(--fg-1); }
 
-/* Fallback for engines that ignore scroll-padding on focus scrolling. */
-#top, #features, #projects, #timeline, #contributors, #main, #comments {
+/* Fallback for engines that ignore scroll-padding on focus scrolling. The
+   landing page's sections set their own (see .section). */
+#top, #main, #comments {
   scroll-margin-top: 84px;
 }
