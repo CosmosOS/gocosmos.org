@@ -222,7 +222,10 @@ export function BlogIndex() {
                             text a screen reader reads; the flex layout
                             ignores them. */}
                         <p className="post-row-info">
-                          <span className="post-row-cat">{p.category}<span aria-hidden="true">/</span></span>{' '}
+                          {/* Grey like the date: the blue of the `ls blog/`
+                              directories marks what can be clicked, and the
+                              row's only target is the post. */}
+                          <span>{p.category}<span aria-hidden="true">/</span></span>{' '}
                           <time dateTime={p.date}>{p.date}</time>{' '}
                           <span>{BLOG.readingTime(p.readingMinutes)}</span>
                         </p>
