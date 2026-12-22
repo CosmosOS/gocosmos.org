@@ -95,17 +95,6 @@ collections:
         type: date
         default: '{{now}}'
         hint: Posts are listed newest first by this date.
-      - name: authors
-        label: Authors
-        label_singular: Author
-        widget: list
-        min: 1
-        hint: GitHub usernames. Each shows with its GitHub avatar and links to the profile.
-        field:
-          name: login
-          label: GitHub username
-          widget: string
-          pattern: ['^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$', 'A GitHub username, without the @']
       - name: cover
         label: Cover image
         widget: image
@@ -138,4 +127,4 @@ collections:
         label: Body
         widget: richtext
         editor_components: [code-block, image, table, hr]
-        hint: Give every image a description (its alt text) in the image settings; the site build refuses an image without one.
+        hint: Give every image a description (its alt text) in the image settings; the site build refuses an image without one. Sign off as "The Cosmos Team".

@@ -33,6 +33,3 @@ export const SEARCH_INDEX_URL = searchIndexUrl;
 export const normalizeSearch = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-/** GitHub serves any account's avatar at this address, no API call. */
-export const avatarUrl = (login: string, size = 64) =>
-  `https://github.com/${encodeURIComponent(login)}.png?size=${size}`;

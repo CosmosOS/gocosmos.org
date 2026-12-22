@@ -2,8 +2,6 @@
 title: Hello world!
 description: The Cosmos blog is open. What we'll write about here, and the program every OS starts with.
 date: 2026-12-20
-authors:
-  - valentinbreiz
 category: announcements
 ---
 
@@ -15,4 +13,4 @@ This post is the first of many, and we're glad to have you along for the ride ðŸ
 
 Stay tuned,
 
-valentinbreiz
+The Cosmos Team

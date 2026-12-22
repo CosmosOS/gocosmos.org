@@ -10,8 +10,6 @@ declare module 'virtual:blog' {
     description: string;
     /** YYYY-MM-DD. */
     date: string;
-    /** GitHub logins. */
-    authors: string[];
     /** A Category's value. */
     category: string;
     /** Root-relative image path, or null. */

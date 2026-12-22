@@ -1031,21 +1031,12 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 /* A blank line between entries, as git prints between commits. */
 .post-list > li + li { margin-top: 0.75em; }
 .post-row.term-row { position: relative; display: flex; flex-direction: column; }
-/* Shown first, read last (see BlogIndex.tsx): authors, category, date and
-   reading time, as on the post page (.post-info), in columns that wrap
-   whole on a phone rather than mid-word. */
+/* Shown first, read last (see BlogIndex.tsx): category, date and reading
+   time, as on the post page (.post-info), in columns that wrap whole on a
+   phone rather than mid-word. */
 .post-row-info {
   order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch; margin: 0;
   font-size: var(--readout-line); color: var(--fg-3);
-}
-/* The authors' GitHub pictures, the first column as on the post page
-   (.post-info). 1.5em: as tall as the line's text box, so a picture
-   doesn't make the line taller. Round, with the same empty disc and
-   hairline as the post page's (.post-info-author img) while it loads. */
-.post-row-authors { display: inline-flex; gap: 0.4em; }
-.post-row-authors img {
-  width: 1.5em; height: 1.5em; border-radius: 50%;
-  background: var(--bg-3); border: 1px solid var(--border-1);
 }
 /* The directory in `ls --color` blue, as printed by `ls blog/` above. */
 .post-row-cat { color: #6CA4F8; font-weight: 700; }
@@ -1105,22 +1096,15 @@ html:not([data-motion='off']) .term-player .ap-overlay.ap-overlay-start { displa
 .post-header { display: flex; flex-direction: column; margin-bottom: 40px; }
 /* The post's info line, shown first, read last (see BlogPost.tsx). The
    list's row info (.post-row-info) at the page's mono size (.post-back):
-   no caps or tracking, the authors as picture + login on the left, then
-   the category in `ls` blue, the date and the reading time, columns 2ch
-   apart. Every column is 44px tall: the links need it as touch targets,
-   and the plain columns match, so a line that wraps on a phone (several
-   authors) keeps even rows. */
+   no caps or tracking, the category in `ls` blue, then the date and the
+   reading time, columns 2ch apart. Every column is 44px tall: the
+   category link needs it as a touch target, and the plain columns match,
+   so a line that wraps on a phone keeps even rows. */
 .post-info {
   order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch;
   margin: 0 0 12px; font-family: var(--font-mono); font-size: 14px; color: var(--fg-3);
 }
-.post-info > *, .post-info-author { display: inline-flex; align-items: center; min-height: 44px; }
-.post-info-author { gap: 1ch; color: var(--fg-1); }
-/* 24px round, the empty disc and hairline showing while it loads. */
-.post-info-author img {
-  width: 24px; height: 24px; border-radius: 50%;
-  background: var(--bg-3); border: 1px solid var(--border-1);
-}
+.post-info > * { display: inline-flex; align-items: center; min-height: 44px; }
 .post-info-cat { color: #6CA4F8; font-weight: 700; }
 [data-theme='light'] .post-info-cat { color: var(--fg-1); }
 @media (hover: hover) {

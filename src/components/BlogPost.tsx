@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Post } from '../blog/posts';
-import { BLOG_PATH, avatarUrl, categoryLabel, categoryPath } from '../blog/posts';
+import { BLOG_PATH, categoryLabel, categoryPath } from '../blog/posts';
 import { BLOG } from '../blog/strings';
 import { Comments } from './Comments';
 
@@ -61,20 +61,11 @@ export function BlogPost({ post }: { post: Post | null }) {
           <h1 className="post-title">{post.title}</h1>
           <p className="post-lede">{post.description}</p>
           {/* One info line in the list's voice (.post-row-info): the
-              authors, then the category, date and reading time. Last in
-              the source, so the page's heading comes first to a screen
-              reader; CSS shows it above the title. The {' '} keep the
-              columns apart in the text read out. */}
+              category, date and reading time. No authors, as in the list.
+              Last in the source, so the page's heading comes first to a
+              screen reader; CSS shows it above the title. The {' '} keep
+              the columns apart in the text read out. */}
           <p className="post-info">
-            {post.authors.map(login => (
-              <span key={login}>
-                <a className="post-info-author" href={`https://github.com/${encodeURIComponent(login)}`} aria-label={BLOG.authorProfile(login)}>
-                  {/* Decorative: the login next to it is the name. */}
-                  <img src={avatarUrl(login)} alt="" width={24} height={24} decoding="async" />
-                  {login}
-                </a>{' '}
-              </span>
-            ))}
             {/* The category leads to the list filtered to it, written as the
                 list's `ls blog/` prints it. */}
             <a className="post-info-cat" href={categoryPath(post.category)} aria-label={BLOG.categoryLink(categoryLabel(post.category))}>

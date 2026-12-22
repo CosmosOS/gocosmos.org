@@ -197,7 +197,6 @@ function parsePost(file, raw, categories) {
   const body = match[2];
 
   const str = v => (typeof v === 'string' ? v.trim() : '');
-  const list = v => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
   const title = str(data.title);
   const description = str(data.description);
   // The `yaml` parser keeps an unquoted 2026-12-13 as a string (YAML 1.2 core
@@ -220,7 +219,6 @@ function parsePost(file, raw, categories) {
       title,
       description,
       date,
-      authors: list(data.authors).map(a => a.replace(/^@/, '')),
       category,
       cover: str(data.cover) || null,
       coverAlt: str(data.cover_alt),
@@ -267,8 +265,8 @@ const normalizeSearch = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 /** /blog/search.json: each post's body as plain searchable text, by slug
  *  (code included: people search for API names). The list page fetches it
  *  the first time someone uses the search box, so the posts' text never
- *  weighs on a page load; titles, summaries, categories and authors are
- *  searchable before it arrives. */
+ *  weighs on a page load; titles, summaries and categories are searchable
+ *  before it arrives. */
 export async function renderSearchIndex() {
   const highlighter = await getHighlighter();
   const index = {};
@@ -290,6 +288,9 @@ const absolutize = html => html.replace(/(\s(?:src|href)=")\/(?!\/)/g, `$1${SITE
 // the image the post names, not its light twin as well.
 const dropLightTwins = html => html.replace(/<img class="img-light"[^>]*>/g, '');
 const rfc822 = date => new Date(`${date}T00:00:00Z`).toUTCString();
+/** Every post's author in the feed: the blog speaks for the project, and the
+ *  posts sign off as the team (an `authors` key left in a post is ignored). */
+const FEED_AUTHOR = 'The Cosmos Team';
 
 export async function renderFeed() {
   const highlighter = await getHighlighter();
@@ -302,7 +303,8 @@ export async function renderFeed() {
       <link>${SITE}/blog/${p.slug}/</link>
       <guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid>
       <pubDate>${rfc822(p.date)}</pubDate>
-${p.authors.map(a => `      <dc:creator>${escapeHtml(a)}</dc:creator>\n`).join('')}      <category>${escapeHtml(label(p.category))}</category>
+      <dc:creator>${FEED_AUTHOR}</dc:creator>
+      <category>${escapeHtml(label(p.category))}</category>
       <description>${escapeHtml(p.description)}</description>
       <content:encoded>${cdata(absolutize(dropLightTwins(p.html)))}</content:encoded>
     </item>`).join('\n');

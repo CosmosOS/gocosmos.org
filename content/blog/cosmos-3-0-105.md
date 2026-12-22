@@ -2,8 +2,6 @@
 title: "Cosmos 3.0.105: a faster network stack"
 description: "Twelve pull requests on TCP and sockets: a download over a lossy link went from 30 s to 0.07 s. The other figures, and what's still slow."
 date: 2026-12-21
-authors:
-  - valentinbreiz
 category: releases
 ---
 
@@ -29,4 +27,4 @@ Any link with real latency. Our TCP window is 32 KiB and nothing scales it, so a
 
 Stay tuned,
 
-valentinbreiz
+The Cosmos Team

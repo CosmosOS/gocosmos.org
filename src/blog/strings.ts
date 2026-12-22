@@ -48,8 +48,6 @@ export const BLOG = {
   back: 'all posts',
   /** The post page's link to the list filtered to its category. */
   categoryLink: (label: string) => `All ${label} posts`,
-  /** Link name of an author: the visible login plus where it goes. */
-  authorProfile: (login: string) => `${login} on GitHub`,
   notFound: {
     title: 'Post not found.',
     sub: 'This post does not exist, or it was moved.',

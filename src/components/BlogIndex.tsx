@@ -2,16 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BLOG } from '../blog/strings';
 import {
   BLOG_PATH, CATEGORIES, POSTS, SEARCH_INDEX_URL,
-  avatarUrl, categoryLabel, normalizeSearch, postPath,
+  categoryLabel, normalizeSearch, postPath,
 } from '../blog/posts';
 
 /** The categories that have posts, in the admin's order. */
 const USED_CATEGORIES = CATEGORIES.filter(c => POSTS.some(p => p.category === c.value));
 
-/** Title, summary, category and authors: searchable from the first keystroke.
+/** Title, summary and category: searchable from the first keystroke.
  *  The bodies come later, from /blog/search.json (loadBodies). */
 const META_TEXT: Record<string, string> = Object.fromEntries(
-  POSTS.map(p => [p.slug, normalizeSearch([p.title, p.description, categoryLabel(p.category), ...p.authors].join(' '))]),
+  POSTS.map(p => [p.slug, normalizeSearch([p.title, p.description, categoryLabel(p.category)].join(' '))]),
 );
 
 type Bodies = Record<string, string>;
@@ -110,7 +110,7 @@ export function BlogIndex() {
   }, [query]);
 
   // Every word has to be found, in any order: in the title, summary,
-  // category or authors, or in the body.
+  // or category, or in the body.
   const words = useMemo(() => normalizeSearch(query).split(' ').filter(Boolean), [query]);
   const shown = POSTS.filter(p =>
     (categories.length === 0 || categories.includes(p.category))
@@ -216,25 +216,12 @@ export function BlogIndex() {
                           <p className="post-row-desc">{p.description}</p>
                         </div>
                         {/* The post page's info line (.post-info), same
-                            order: authors, category, date, reading time.
-                            The {' '} keep the columns apart in the text a
-                            screen reader reads; the flex layout ignores them. */}
+                            order: category, date, reading time. No authors:
+                            the blog speaks for the project, and posts sign
+                            off as the Cosmos Team. The {' '} keep the columns apart in the
+                            text a screen reader reads; the flex layout
+                            ignores them. */}
                         <p className="post-row-info">
-                          {/* Authors as their GitHub pictures only. Not
-                              links: the whole row already opens the post,
-                              and the post page links each profile. The alt
-                              is the login, so a screen reader still hears
-                              who wrote it. */}
-                          {p.authors.length > 0 && (
-                            <>
-                              <span className="post-row-authors">
-                                {p.authors.map(login => (
-                                  <img key={login} src={avatarUrl(login)} alt={login} width={24} height={24} loading="lazy" decoding="async" />
-                                ))}
-                              </span>
-                              {' '}
-                            </>
-                          )}
                           <span className="post-row-cat">{p.category}<span aria-hidden="true">/</span></span>{' '}
                           <time dateTime={p.date}>{p.date}</time>{' '}
                           <span>{BLOG.readingTime(p.readingMinutes)}</span>

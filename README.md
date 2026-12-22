@@ -62,8 +62,6 @@ Posts are Markdown files with YAML front matter in `content/blog/<slug>.md`:
 title: Cosmos Gen3 boots on ARM64
 description: One or two sentences, shown in the list, link previews and RSS.
 date: 2026-12-13
-authors:
-  - valentinbreiz        # GitHub usernames
 cover: /assets/blog/arm64-boot.webp   # optional
 cover_alt: QEMU booting the HelloWorld kernel on ARM64
 category: devlogs
@@ -95,7 +93,7 @@ rename a category by changing its `label` only.
 `/blog/` has a search and a filter by category (several can be on: a post
 shows if it is in any of them), both kept in the address
 (`/blog/?q=gc&category=releases,devlogs`), so a filtered list can be linked.
-The search looks at titles, summaries, categories and authors in the page,
+The search looks at titles, summaries and categories in the page,
 and at the posts' text in `/blog/search.json`, built with the site and
 fetched the first time someone searches.
 
