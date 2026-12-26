@@ -21,7 +21,7 @@ A few things to know:
 
 Forums in WizardChat itself. The forum view is our own addition to the web app, so WizardChat's desktop and phone apps don't have it. We [asked for one](https://gitlab.com/wizardchat/wizardchat/-/work_items/144) and its developers have started on it.
 
-Voice rooms don't work either: WizardChat has them, but they need a call server next to ours and we haven't set one up yet. The web app doesn't run on phones: you get a page that sends you to WizardChat's apps (Android, and iOS in beta). Element X and FluffyChat work too, with `gocosmos.org` as the server. If you keep using Element, signing in or out of it signs your browser out of WizardChat, and old Element links like `chat.gocosmos.org/#/room/...` now open WizardChat instead of the room.
+The web app doesn't run on phones: you get a page that sends you to WizardChat's apps (Android, and iOS in beta). Element X and FluffyChat work too, with `gocosmos.org` as the server. If you keep using Element, signing in or out of it signs your browser out of WizardChat, and old Element links like `chat.gocosmos.org/#/room/...` now open WizardChat instead of the room.
 
 Stay tuned,
 
